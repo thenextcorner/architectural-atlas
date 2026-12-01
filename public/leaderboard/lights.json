@@ -1,16 +1,16 @@
 {
-  "updated": "2026-11-30",
+  "updated": "2026-12-01",
   "esb": {
     "label": "signature white",
     "colors": [
       "#f2ede0"
     ],
-    "source": "https://www.esbnyc.com/about/tower-lights/calendar/202611"
+    "source": "https://www.esbnyc.com/about/tower-lights/calendar/202612"
   },
   "et": {
-    "label": "special illumination (November)",
+    "label": "golden with white sparkles",
     "colors": [
-      "#35b26f"
+      "#e0a030"
     ],
     "source": "https://www.toureiffel.paris/en/the-monument/lights"
   }
