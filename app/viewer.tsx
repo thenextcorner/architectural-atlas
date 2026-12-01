@@ -139,6 +139,15 @@ export default function Viewer({slug}:{slug:string}){
    else if(pilot.slug==='empire-state'&&lower==='tier 1 setback terrace'){setTourHighlight(atlas.parts.filter(p=>p.system==='terraces').map(p=>p.id));setTourHighlightSector(null);}
    else if(pilot.slug==='empire-state'&&lower==='express elevator bank'){setTourHighlight(atlas.parts.filter(p=>p.system==='elevators').map(p=>p.id));setTourHighlightSector(null);}
    else if(pilot.slug==='empire-state'){setTourHighlight([part.id]);setTourHighlightSector(null);}
+   // Burj Khalifa pilot: the spire stop highlights the whole spire (the
+   // pipe is one thin part of it), the setback stop highlights all
+   // three wings' terraces (the 27 setbacks are the profile, not one
+   // ledge), and the lake stop highlights the whole lake and fountain.
+   // Every other stop highlights its own part.
+   else if(pilot.slug==='burj-khalifa'&&lower==='pinnacle pipe'){setTourHighlight(atlas.parts.filter(p=>p.system==='spire').map(p=>p.id));setTourHighlightSector(null);}
+   else if(pilot.slug==='burj-khalifa'&&lower==='wing a setback terraces'){setTourHighlight(atlas.parts.filter(p=>p.system==='tiers').map(p=>p.id));setTourHighlightSector(null);}
+   else if(pilot.slug==='burj-khalifa'&&lower==='burj khalifa lake'){setTourHighlight(atlas.parts.filter(p=>p.system==='lake').map(p=>p.id));setTourHighlightSector(null);}
+   else if(pilot.slug==='burj-khalifa'){setTourHighlight([part.id]);setTourHighlightSector(null);}
    else {setTourHighlight(null);setTourHighlightSector(null);}
   }
   else{setFocus(null);setTourHighlight(null);setTourHighlightSector(null);setState(s=>({...s,selected:[],isolate:false}));}

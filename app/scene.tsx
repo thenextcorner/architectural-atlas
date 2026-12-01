@@ -541,6 +541,16 @@ export default function BuildingScene({atlas,state,onSelect,onProgress,onError,h
       const sys=fl==='express elevator bank'?'elevators':fl==='mooring mast tier one'?'mast':null;
       if(sys){atlas.parts.forEach((p,i)=>{if(p.system===sys)box.union(bounds[i].clone().translate(new T.Vector3(data[i*4],data[i*4+1],data[i*4+2])));});}
      }
+     // Burj Khalifa pilot: the spire stop frames the whole spire (the
+     // pinnacle pipe is one thin part of it), the way the Empire State
+     // mast stop frames the whole spire. The setback stop keeps the
+     // single wing A terraces part as its focus: the box centre is
+     // then the terraces themselves, so they sit at the viewport
+     // centre clear of the tour card while the stepped profile rises
+     // above them.
+     if(pilot?.slug==='burj-khalifa'&&focusPart&&focusPart.name.toLowerCase()==='pinnacle pipe'){
+      atlas.parts.forEach((p,i)=>{if(p.system==='spire')box.union(bounds[i].clone().translate(new T.Vector3(data[i*4],data[i*4+1],data[i*4+2])));});
+     }
      if(!box.isEmpty()){
       const center=box.getCenter(new T.Vector3()),size=box.getSize(new T.Vector3());
       const halfFov=T.MathUtils.degToRad(camera.fov/2);
@@ -686,6 +696,38 @@ export default function BuildingScene({atlas,state,onSelect,onProgress,onError,h
        else if(fl==='tier 1 setback terrace'){dir=new T.Vector3(0.4,0.18,1).normalize();distance=esbFit(5.0);}
        else if(fl==='86th floor open deck railing'){dir=new T.Vector3(0.35,0.3,1).normalize();distance=esbFit(1.75);}
        else if(fl==='mooring mast tier one'){dir=new T.Vector3(0.3,0.45,1).normalize();distance=esbFit(2.3);aim=new T.Vector3(0,1.6,0);}
+      }
+      // Burj Khalifa pilot: per-stop framing, calibrated from the renders.
+      // The tower is a needle 2.407 tall and about 0.34 wide, so the
+      // full-tower stops use the same fit 5.0 as the Empire State: the
+      // tip, 2.33 above the lake and 1.83 above the terraces, lands in
+      // the clear gap between the header buttons and the title, the
+      // subject stays at the centre, and the base clears the card. The
+      // lake stop looks from a steeper three-quarter view (25 degrees)
+      // so the flat lake reads as a disc, not an edge-on streak, with
+      // the tower rising behind it. The setback and cladding stops look
+      // at wing A from its own side (+x), so the stepping and the glass
+      // face read, and aim low (y 0.45 and 0.35) so the subject's base
+      // clears the card while the tip stays in the gap. The three deck
+      // stops frame low through the hidden core and cladding: the slabs
+      // are thin plates in a stack, so the aim sits below the slab (y
+      // 1.1 for the two lower decks, y 1.25 for the SKY) and the fit
+      // keeps the tip on screen (2.8 for the lower decks, 2.2 for the
+      // SKY), so the wing tops stay in frame and the orange plate reads
+      // in the stack around it. The spire stop aims below the spire
+      // base (y 1.6) instead of the spire centre, so the whole crown
+      // and spire assembly, core crown included, clears the card, and
+      // fits 2.3 for top margin.
+      if(pilot?.slug==='burj-khalifa'&&focusPart){
+       const fl=focusPart.name.toLowerCase();
+       const burjFit=(f:number)=>Math.max(.07,f/(2*Math.tan(halfFov))*1.35);
+       if(fl==='burj khalifa lake'){dir=new T.Vector3(0.35,0.5,1).normalize();distance=burjFit(5.0);}
+       else if(fl==='wing a setback terraces'){dir=new T.Vector3(1,0.18,0.3).normalize();distance=burjFit(4.0);aim=new T.Vector3(0,0.45,0);}
+       else if(fl==='curtain wall, wing a'){dir=new T.Vector3(1,0.12,0.25).normalize();distance=burjFit(4.0);aim=new T.Vector3(0.085,0.35,0);}
+       else if(fl==='at.mosphere restaurant'){dir=new T.Vector3(0.4,0.55,1).normalize();distance=burjFit(2.8);aim=new T.Vector3(0,1.1,0);}
+       else if(fl==='observation deck, level 124'){dir=new T.Vector3(0.4,0.55,1).normalize();distance=burjFit(2.8);aim=new T.Vector3(0,1.1,0);}
+       else if(fl==='at the top sky, level 148'){dir=new T.Vector3(0.4,0.55,1).normalize();distance=burjFit(2.2);aim=new T.Vector3(0,1.25,0);}
+       else if(fl==='pinnacle pipe'){dir=new T.Vector3(0.3,0.45,1).normalize();distance=burjFit(2.3);aim=new T.Vector3(0,1.6,0);}
       }
       controls.maxDistance=Math.max(40,distance*2);
       controls.target.copy(aim);

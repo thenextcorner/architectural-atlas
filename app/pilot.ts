@@ -1,10 +1,11 @@
 import type {Part} from './atlas';
 import {COLOSSEUM_LAYERS, COLOSSEUM_TOUR, colosseumLayer, FLOOR_GAP} from './colosseum-pilot';
 import {EMPIRE_STATE_LAYERS, EMPIRE_STATE_TOUR, empireStateLayer, EMPIRE_STATE_FLOOR_GAP, EMPIRE_STATE_LAYER_TOPS, empireStateConcealedSystems, empireStateConcealedParts} from './empire-state-pilot';
+import {BURJ_KHALIFA_LAYERS, BURJ_KHALIFA_TOUR, burjKhalifaLayer, BURJ_KHALIFA_FLOOR_GAP, BURJ_KHALIFA_LAYER_TOPS, burjKhalifaConcealedSystems, burjKhalifaConcealedParts} from './burj-khalifa-pilot';
 
 /** A building with Floors and Tour modes. The Colosseum was the first
- * pilot; the Empire State Building is the second. Every other building
- * has no pilot and keeps Explode only. */
+ * pilot; the Empire State Building is the second; the Burj Khalifa is
+ * the third. Every other building has no pilot and keeps Explode only. */
 export interface PilotLayer {
   name: string;
   label: string;
@@ -83,9 +84,25 @@ const EMPIRE_STATE_PILOT: Pilot = {
   floorsExtent: (a) => Math.sqrt(Math.max(0, Math.min(1, a))),
 };
 
+const BURJ_KHALIFA_PILOT: Pilot = {
+  slug: 'burj-khalifa',
+  layers: BURJ_KHALIFA_LAYERS,
+  tour: BURJ_KHALIFA_TOUR,
+  floorGap: BURJ_KHALIFA_FLOOR_GAP,
+  layerOf: burjKhalifaLayer,
+  floorsHiddenSystems: [],
+  concealedSystems: burjKhalifaConcealedSystems,
+  concealedParts: burjKhalifaConcealedParts,
+  layerTops: BURJ_KHALIFA_LAYER_TOPS,
+  floorsAim: {base: 0.28, slope: 0.7},
+  floorsReservedH: 320,
+  floorsExtent: (a) => Math.sqrt(Math.max(0, Math.min(1, a))),
+};
+
 const PILOTS: Record<string, Pilot> = {
   colosseum: COLOSSEUM_PILOT,
   'empire-state': EMPIRE_STATE_PILOT,
+  'burj-khalifa': BURJ_KHALIFA_PILOT,
 };
 
 export function getPilot(slug: string): Pilot | null {
