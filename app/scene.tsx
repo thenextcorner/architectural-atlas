@@ -768,9 +768,21 @@ export default function BuildingScene({atlas,state,onSelect,onProgress,onError,h
    // in Floors mode the layers move apart and the dots stay behind in
    // the gaps, floating between layers, so they are hidden there. They
    // stay in Explode mode and in the Tour, where they anchor the stops.
+   // Burj Khalifa tour, deck stops: the four observatory slabs
+   // (At.mosphere, level 124, At the Top SKY, The Lounge) are 20 to
+   // 30 px plates while the spire tip stays in frame, and a 30 px
+   // hotspot dot with its ping ring covers any of them. While the
+   // focus is one of the three deck stops, hide all four deck dots:
+   // the orange highlight and the tour card already point at the
+   // subject. The dots return in Explode mode and at the other tour
+   // stops, and the other pilots are untouched.
+   const focusPartName=s.focus?atlas.parts.find(q=>s.focus!.ids.includes(q.id))?.name.toLowerCase()??'':'';
+   const burjDeckStop=pilot?.slug==='burj-khalifa'&&(s.mode??'explode')==='tour'&&(focusPartName==='at.mosphere restaurant'||focusPartName==='observation deck, level 124'||focusPartName==='at the top sky, level 148');
+   const burjDeckDot=/at\.mosphere restaurant|observation deck, level 124|at the top sky, level 148|the lounge observatory/i;
    hotspotDefs.forEach((h,k)=>{
     const i=hotspotIdx[k],dot=dots[k];
     if((s.mode??'explode')==='floors'){dot.hidden=true;if(openHotspot===k)closeHotspot();return;}
+    if(burjDeckStop&&burjDeckDot.test(h.part)){dot.hidden=true;if(openHotspot===k)closeHotspot();return;}
     if(i<0||!ready||data[i*4+3]<.5){dot.hidden=true;if(openHotspot===k)closeHotspot();return;}
     const b0=bounds[i].min,b1=bounds[i].max;
     projected.set((b0.x+b1.x)/2+data[i*4],b1.y+data[i*4+1]+.03,(b0.z+b1.z)/2+data[i*4+2]).project(camera);
