@@ -3,7 +3,7 @@
 // Builds a schematic, correctly proportioned Burj Khalifa in code and
 // writes it in the atlas binary format:
 //   public/models/burj-khalifa/atlas.json
-//   public/models/burj-khalifa/burj-khalifa-0.bin
+//   public/models/burj-khalifa/burj-khalifa-1.bin
 //
 // Sourced dimensions and facts (all verified from the pages listed in
 // ~/workspace/architectural-atlas/research/burj-khalifa-attribution.md,
@@ -669,7 +669,18 @@ for (const r of records) {
   r.nor.copy(buffer, r.norOff);
   r.idx.copy(buffer, r.idxOff);
 }
-const binName = 'burj-khalifa-0.bin';
+// Chunk filename, versioned. Browsers cache model binaries for 4 hours
+// (Cache-Control max-age=14400) while atlas.json revalidates on every
+// load (max-age=0), so after a deploy that changes the binary, a returning
+// visitor loads the NEW atlas against the CACHED OLD binary and the
+// viewer's byte-length check rejects it ("A model file was incomplete"),
+// killing the Tour. That is what broke the Burj tour on 2026-12-01 when
+// the Detailed model went from 103 to 104 parts under the same filename.
+// Rule: every regeneration that changes the binary MUST bump this name
+// (burj-khalifa-2.bin next) and the chunk URL below, so the new binary
+// is fetched under a fresh URL. Never reuse a chunk filename for changed
+// bytes.
+const binName = 'burj-khalifa-1.bin';
 fs.writeFileSync(path.join(outDir, binName), buffer);
 // The atlas validator resolves chunk files by basename against
 // public/models/, so a copy lives there too; the canonical file is the one
@@ -712,7 +723,7 @@ const atlas = {
     bounds: r.bounds,
   })),
   concepts: records.map((r) => ({ id: r.part.id, name: r.part.name, elements: [r.part.id] })),
-  chunks: [{ url: '/models/burj-khalifa/burj-khalifa-0.bin', bytes: offset }],
+  chunks: [{ url: '/models/burj-khalifa/burj-khalifa-1.bin', bytes: offset }],
   triangles,
   // Very tall and thin (828 m against a ~116 m base), so the exploded cloud
   // climbs steeply; 1.4 keeps the full height in frame, matching the
