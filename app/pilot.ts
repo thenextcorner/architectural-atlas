@@ -10,6 +10,11 @@ export interface PilotLayer {
   name: string;
   label: string;
   hotspotPart: string;
+  /** Optional story-verbatim text for the Floors panel, used when no
+   * hotspot matches the layer (Burj Khalifa Lower wings: the Armani
+   * Hotel has no hotspot of its own). Never invented: the text must
+   * come verbatim from the building's story. */
+  text?: string;
 }
 
 export interface Pilot {

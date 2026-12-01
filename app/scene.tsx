@@ -708,25 +708,33 @@ export default function BuildingScene({atlas,state,onSelect,onProgress,onError,h
       // the tower rising behind it. The setback and cladding stops look
       // at wing A from its own side (+x), so the stepping and the glass
       // face read, and aim low (y 0.45 and 0.35) so the subject's base
-      // clears the card while the tip stays in the gap. The three deck
-      // stops frame low through the hidden core and cladding: the slabs
-      // are thin plates in a stack, so the aim sits below the slab (y
-      // 1.1 for the two lower decks, y 1.25 for the SKY) and the fit
-      // keeps the tip on screen (2.8 for the lower decks, 2.2 for the
-      // SKY), so the wing tops stay in frame and the orange plate reads
-      // in the stack around it. The spire stop aims below the spire
-      // base (y 1.6) instead of the spire centre, so the whole crown
-      // and spire assembly, core crown included, clears the card, and
-      // fits 2.3 for top margin.
+      // clears the card while the tip stays in the gap.
+      // Fix round (probe, 1919x998 and 1280x800, full DOM screenshots):
+      // the live click test failed the three deck stops the build probe
+      // had passed. The slabs are thin plates about 0.07 wide in a 2.4
+      // tall tower, and the old low three-quarter view (27 degrees)
+      // showed each plate edge-on as a thin orange stripe, with the
+      // tower base running behind the tour card. The fix is a steep
+      // top-down view (about 50 degrees): the horizontal plates read
+      // as orange discs instead of stripes, and the steeper view
+      // compresses the tower's projected height, so the aim can drop
+      // further below the slab (y 0.65 for the two lower decks, y 0.55
+      // for the SKY) and the whole tower shifts up until the base
+      // clears the card top at both widths, while the fits (3.0 for
+      // the lower decks, 2.8 for the SKY) keep the spire tip in the
+      // header gap. The spire stop aims below the spire base (y 1.6)
+      // instead of the spire centre, so the whole crown and spire
+      // assembly, core crown included, clears the card, and fits 2.3
+      // for top margin.
       if(pilot?.slug==='burj-khalifa'&&focusPart){
        const fl=focusPart.name.toLowerCase();
        const burjFit=(f:number)=>Math.max(.07,f/(2*Math.tan(halfFov))*1.35);
        if(fl==='burj khalifa lake'){dir=new T.Vector3(0.35,0.5,1).normalize();distance=burjFit(5.0);}
        else if(fl==='wing a setback terraces'){dir=new T.Vector3(1,0.18,0.3).normalize();distance=burjFit(4.0);aim=new T.Vector3(0,0.45,0);}
        else if(fl==='curtain wall, wing a'){dir=new T.Vector3(1,0.12,0.25).normalize();distance=burjFit(4.0);aim=new T.Vector3(0.085,0.35,0);}
-       else if(fl==='at.mosphere restaurant'){dir=new T.Vector3(0.4,0.55,1).normalize();distance=burjFit(2.8);aim=new T.Vector3(0,1.1,0);}
-       else if(fl==='observation deck, level 124'){dir=new T.Vector3(0.4,0.55,1).normalize();distance=burjFit(2.8);aim=new T.Vector3(0,1.1,0);}
-       else if(fl==='at the top sky, level 148'){dir=new T.Vector3(0.4,0.55,1).normalize();distance=burjFit(2.2);aim=new T.Vector3(0,1.25,0);}
+       else if(fl==='at.mosphere restaurant'){dir=new T.Vector3(0.4,1.3,1).normalize();distance=burjFit(3.0);aim=new T.Vector3(0,0.65,0);}
+       else if(fl==='observation deck, level 124'){dir=new T.Vector3(0.4,1.3,1).normalize();distance=burjFit(3.0);aim=new T.Vector3(0,0.65,0);}
+       else if(fl==='at the top sky, level 148'){dir=new T.Vector3(0.4,1.3,1).normalize();distance=burjFit(2.8);aim=new T.Vector3(0,0.55,0);}
        else if(fl==='pinnacle pipe'){dir=new T.Vector3(0.3,0.45,1).normalize();distance=burjFit(2.3);aim=new T.Vector3(0,1.6,0);}
       }
       controls.maxDistance=Math.max(40,distance*2);

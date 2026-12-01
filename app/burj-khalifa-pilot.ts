@@ -32,12 +32,15 @@ export interface PilotLayer {
   name: string;
   label: string;
   hotspotPart: string;
+  /** Optional story-verbatim text for the Floors panel, used when no
+   * hotspot matches the layer. See app/pilot.ts. */
+  text?: string;
 }
 
 export const BURJ_KHALIFA_LAYERS: PilotLayer[] = [
   {name: 'Foundations', label: 'FOUNDATIONS', hotspotPart: 'Piled raft foundation'},
   {name: 'Podium and lake', label: 'PODIUM AND LAKE', hotspotPart: 'Burj Khalifa Lake'},
-  {name: 'Lower wings', label: 'LOWER WINGS', hotspotPart: ''},
+  {name: 'Lower wings', label: 'LOWER WINGS', hotspotPart: '', text: 'The 304-room Armani Hotel, on floors 1 to 8 and 38 to 39, opened on 27 April 2010.'},
   {name: 'Mid wings', label: 'MID WINGS', hotspotPart: 'Curtain wall, wing A'},
   {name: 'Upper wings', label: 'UPPER WINGS', hotspotPart: 'Observation deck, level 124'},
   {name: 'Crown and spire', label: 'CROWN AND SPIRE', hotspotPart: 'Pinnacle pipe'},
