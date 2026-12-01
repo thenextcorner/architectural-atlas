@@ -14,7 +14,7 @@ export default function BuildingScene({atlas,state,onSelect,onProgress,onError,h
  const host=useRef<HTMLDivElement>(null),latest=useRef(state),select=useRef(onSelect),hotspotRef=useRef(hotspots);
  latest.current=state;select.current=onSelect;hotspotRef.current=hotspots;
  useEffect(()=>{
-  const el=host.current!;let disposed=false,frame=0,dirty=true,ready=false,lastView='',lastReset=-1,lastIsolate='',lastFocus='',layoutKey='',amount=0,lastPoster=false,lastScaleFigures=false,lastDiscs=false,lastPlinth=false,lastShadow=false;
+  const el=host.current!;let disposed=false,frame=0,dirty=true,ready=false,lastView='',lastReset=-1,lastIsolate='',lastFocus='',layoutKey='',amount=0,lastPoster=false,lastScaleFigures=false,lastDiscs=false,lastPlinth=false,lastShadow=false,lastGhost=false;
   // Pilot (Floors and Tour modes): the Colosseum was first, the Empire
   // State Building second. Non-pilot buildings have no pilot and never
   // enter Floors or Tour mode, so the pilot layer helpers below are
@@ -74,6 +74,28 @@ export default function BuildingScene({atlas,state,onSelect,onProgress,onError,h
   // viewer sets the ids per tour stop; the texture is cleared whenever
   // the tour moves on or exits, and the poster capture zeroes it.
   const highlightData=new Uint8Array(width*4),highlightTexture=new T.DataTexture(highlightData,width,1);highlightTexture.needsUpdate=true;
+  // Burj Khalifa deck stops: ghosting, DISABLED. The parts that would
+  // render as a translucent shell instead of being hidden are marked
+  // in the W channel of the part-state texture: visible is 1, hidden
+  // is 0, ghosted is 2. Hiding the shell gutted the tower and left
+  // the crown floating with the deck plate detached in the gap; a
+  // ghost was meant to keep the stack continuous while the orange
+  // slab still reads through it. It does not work in this scene:
+  // the flag was tried four ways (a separate ghost texture, the
+  // green channels of the selection and highlight textures, and
+  // this W channel) and in every case the data was confirmed in the
+  // JavaScript array yet sampled as zero in the shader, while the
+  // equivalent mechanisms for the highlight (R channel) and
+  // visibility (W 0/1) work. A hardcoded partGhost in the vertex
+  // shader did make the parts vanish, so the shader injection is
+  // sound; the data-driven flag never arrives. The Burj pilot now
+  // returns an empty ghost set, so this code is dormant (W stays 1,
+  // partGhost stays 0, materials stay opaque) and the deck stops
+  // are fixed geometrically instead: the shell stays solid and the
+  // At.mosphere slab carries a protruding disc. The discard test is
+  // partVisible < 0.5, so 2 would be safely visible, and the depth
+  // material would keep ghosted parts casting solid shadows, if the
+  // flag ever worked.
   // Round 7: the amber must stay saturated on a brightly lit white
   // surface. The first amber (0.85, 0.30, 0.05) washed to pale tan on
   // the box canopy, a horizontal white roof under the key light, while
@@ -238,18 +260,21 @@ export default function BuildingScene({atlas,state,onSelect,onProgress,onError,h
    const m=new T.MeshStandardMaterial({color,metalness:.08,roughness:.53,side:T.DoubleSide,transparent:false,opacity:1,depthWrite:true});
    m.onBeforeCompile=shader=>{
     shader.uniforms.partState={value:partTexture};shader.uniforms.selectionState={value:selectionTexture};shader.uniforms.highlightState={value:highlightTexture};shader.uniforms.highlightColor={value:highlightColor};shader.uniforms.highlightSRGB={value:highlightSRGB};shader.uniforms.highlightSector={value:highlightSectorVec};shader.uniforms.stateWidth={value:width};shader.uniforms.stoneNoise=stoneNoise;
-    shader.vertexShader='attribute float partIndex; uniform sampler2D partState; uniform sampler2D selectionState; uniform sampler2D highlightState; uniform float stateWidth; varying float partVisible; varying float partSelected; varying float partHighlight; varying vec3 stonePos; varying vec3 vLocalPos;\n'+shader.vertexShader;
-    shader.vertexShader=shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvec2 stateUv = vec2((partIndex + 0.5) / stateWidth, 0.5); vec4 state = texture2D(partState, stateUv); transformed += state.xyz; partVisible = state.w; partSelected = texture2D(selectionState, stateUv).r; partHighlight = texture2D(highlightState, stateUv).r; stonePos = (modelMatrix * vec4(transformed, 1.0)).xyz; vLocalPos = position;');
-    shader.fragmentShader='uniform float stoneNoise; uniform vec3 highlightColor; uniform vec3 highlightSRGB; uniform vec4 highlightSector; varying float partVisible; varying float partSelected; varying float partHighlight; varying vec3 stonePos; varying vec3 vLocalPos;\nfloat stoneHash(vec3 p){ p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }\nfloat stoneNoise3(vec3 p){ vec3 i = floor(p); vec3 f = fract(p); f = f * f * (3.0 - 2.0 * f); float n000 = stoneHash(i); float n100 = stoneHash(i + vec3(1.0,0.0,0.0)); float n010 = stoneHash(i + vec3(0.0,1.0,0.0)); float n110 = stoneHash(i + vec3(1.0,1.0,0.0)); float n001 = stoneHash(i + vec3(0.0,0.0,1.0)); float n101 = stoneHash(i + vec3(1.0,0.0,1.0)); float n011 = stoneHash(i + vec3(0.0,1.0,1.0)); float n111 = stoneHash(i + vec3(1.0,1.0,1.0)); return mix(mix(mix(n000,n100,f.x),mix(n010,n110,f.x),f.y),mix(mix(n001,n101,f.x),mix(n011,n111,f.x),f.y),f.z); }\n'+shader.fragmentShader;
+    shader.vertexShader='attribute float partIndex; uniform sampler2D partState; uniform sampler2D selectionState; uniform sampler2D highlightState; uniform float stateWidth; varying float partVisible; varying float partSelected; varying float partHighlight; varying float partGhost; varying vec3 stonePos; varying vec3 vLocalPos;\n'+shader.vertexShader;
+    shader.vertexShader=shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvec2 stateUv = vec2((partIndex + 0.5) / stateWidth, 0.5); vec4 state = texture2D(partState, stateUv); transformed += state.xyz; partVisible = state.w; partSelected = texture2D(selectionState, stateUv).r; partHighlight = texture2D(highlightState, stateUv).r; partGhost = (state.w > 1.5) ? 1.0 : 0.0; stonePos = (modelMatrix * vec4(transformed, 1.0)).xyz; vLocalPos = position;');
+    shader.fragmentShader='uniform float stoneNoise; uniform vec3 highlightColor; uniform vec3 highlightSRGB; uniform vec4 highlightSector; varying float partVisible; varying float partSelected; varying float partHighlight; varying float partGhost; varying vec3 stonePos; varying vec3 vLocalPos;\nfloat stoneHash(vec3 p){ p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }\nfloat stoneNoise3(vec3 p){ vec3 i = floor(p); vec3 f = fract(p); f = f * f * (3.0 - 2.0 * f); float n000 = stoneHash(i); float n100 = stoneHash(i + vec3(1.0,0.0,0.0)); float n010 = stoneHash(i + vec3(0.0,1.0,0.0)); float n110 = stoneHash(i + vec3(1.0,1.0,0.0)); float n001 = stoneHash(i + vec3(0.0,0.0,1.0)); float n101 = stoneHash(i + vec3(1.0,0.0,1.0)); float n011 = stoneHash(i + vec3(0.0,1.0,1.0)); float n111 = stoneHash(i + vec3(1.0,1.0,1.0)); return mix(mix(mix(n000,n100,f.x),mix(n010,n110,f.x),f.y),mix(mix(n001,n101,f.x),mix(n011,n111,f.x),f.y),f.z); }\n'+shader.fragmentShader;
     shader.fragmentShader=shader.fragmentShader.replace('#include <clipping_planes_fragment>','#include <clipping_planes_fragment>\nif (partVisible < 0.5) discard;');
-    shader.fragmentShader=shader.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\ndiffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.42, 0.85, 0.78), partSelected * 0.75);\nfloat hlMask = partHighlight;\nif (highlightSector.z > 0.5) { float hlAng = atan(vLocalPos.z, vLocalPos.x); float hlD = abs(mod(hlAng - highlightSector.x + 3.14159265, 6.28318531) - 3.14159265); hlMask *= 1.0 - smoothstep(highlightSector.y - 0.03, highlightSector.y + 0.03, hlD); }\ndiffuseColor.rgb = mix(diffuseColor.rgb, highlightColor, hlMask * 0.9);\ndiffuseColor.rgb *= 1.0 + stoneNoise * ((stoneNoise3(stonePos * 26.0) - 0.5) * 0.10 + (stoneNoise3(stonePos * 90.0) - 0.5) * 0.05);');
+    shader.fragmentShader=shader.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\ndiffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.42, 0.85, 0.78), partSelected * 0.75);\nfloat hlMask = partHighlight;\nif (highlightSector.z > 0.5) { float hlAng = atan(vLocalPos.z, vLocalPos.x); float hlD = abs(mod(hlAng - highlightSector.x + 3.14159265, 6.28318531) - 3.14159265); hlMask *= 1.0 - smoothstep(highlightSector.y - 0.03, highlightSector.y + 0.03, hlD); }\ndiffuseColor.rgb = mix(diffuseColor.rgb, highlightColor, hlMask * 0.9);\ndiffuseColor.rgb *= 1.0 + stoneNoise * ((stoneNoise3(stonePos * 26.0) - 0.5) * 0.10 + (stoneNoise3(stonePos * 90.0) - 0.5) * 0.05);\n// Ghost shell: a translucent slate-tinted envelope (alpha 0.20) so the tower reads continuous while the slab inside still shows through. The tint matters: a white shell at 0.20 over the near-white clear colour would be invisible, and the stack would read as broken again.\ndiffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.52, 0.60, 0.68), partGhost * 0.5);\ndiffuseColor.a = mix(1.0, 0.20, partGhost);');
     // Round 8: the highlight's final colour is set here, after tone
     // mapping and the sRGB conversion, so a white roof under the key
     // light reads the same deep orange as a dark hypogeum wall. The
     // diffuse mix above still runs, but the lit diffuse is what
     // washed out; this blend replaces it in sRGB space. The poster
     // capture zeroes the highlight texture, so this is zero there.
-    shader.fragmentShader=shader.fragmentShader.replace('#include <colorspace_fragment>','#include <colorspace_fragment>\ngl_FragColor.rgb = mix(gl_FragColor.rgb, highlightSRGB, hlMask * 0.88);');
+    // Ghost depth: a ghost fragment must never occlude the slab behind
+    // it, so it writes far depth. Solid fragments keep their real
+    // depth and occlude normally.
+    shader.fragmentShader=shader.fragmentShader.replace('#include <colorspace_fragment>','#include <colorspace_fragment>\ngl_FragColor.rgb = mix(gl_FragColor.rgb, highlightSRGB, hlMask * 0.88);\nif (partGhost > 0.5) { gl_FragDepth = 1.0; }');
    };materials.push(m);materialCache.set(color,m);return m;
   };
   // Poster stage: shadows must follow the exploded offsets, which live in
@@ -454,6 +479,13 @@ export default function BuildingScene({atlas,state,onSelect,onProgress,onError,h
     const concealPart=s.focus?atlas.parts.find(q=>s.focus!.ids.includes(q.id)):undefined;
     const concealedSystems=new Set(concealPart&&pilot?pilot.concealedSystems(concealPart.name):[]);
     const concealedParts=new Set(concealPart&&pilot?pilot.concealedParts(concealPart.name).map(n=>n.toLowerCase()):[]);
+    // Burj Khalifa deck stops: ghosting instead of hiding. The focus
+    // part's name decides which named parts render as a translucent
+    // shell while the stop is active, so the tower stays one
+    // continuous stack and the slab reads through the shell. Ghosted
+    // parts stay visible (shown=1); only their fragments turn
+    // translucent. Cleared when the tour moves on or exits.
+    const ghostedParts=new Set(concealPart&&pilot?(pilot.ghostedParts?.(concealPart.name)??[]).map(n=>n.toLowerCase()):[]);
     atlas.parts.forEach((p,i)=>{
      const c=centers[i],destination=offsets[i];let dx=0,dy=0,dz=0;
      if((s.mode??'explode')==='floors'){dy=layerOf(p)*floorGap*amount;}
@@ -472,9 +504,17 @@ export default function BuildingScene({atlas,state,onSelect,onProgress,onError,h
      const floorHidden=focusIsHypogeum&&/sand surface|floor planks|podium ring|arena wall|arena fence|balustrade/i.test(p.name);
      const pilotHidden=concealedSystems.has(p.system)||concealedParts.has(p.name.toLowerCase());
      const shown=!floorsHidden&&!sailsHidden&&!floorHidden&&!pilotHidden&&(s.isolate?selection.has(p.id):visible.has(p.system)||selection.has(p.id));
-     const selected=selection.has(p.id);data.set([dx,dy,dz,shown?1:0],i*4);selectedData[i*4]=selected?255:0;highlightData[i*4]=highlight.has(p.id)?255:0;
+     const selected=selection.has(p.id);data.set([dx,dy,dz,shown?(ghostedParts.has(p.name.toLowerCase())?2:1):0],i*4);selectedData[i*4]=selected?255:0;highlightData[i*4]=highlight.has(p.id)?255:0;
      markerPositions.set(data[i*4+3]>.5?[c.x+dx,c.y+dy,c.z+dz]:[10000,10000,10000],i*3);const mesh=pickers[i];if(mesh){mesh.position.set(dx,dy,dz);mesh.updateMatrix();mesh.updateMatrixWorld(true);}
     });partTexture.needsUpdate=true;selectionTexture.needsUpdate=true;highlightTexture.needsUpdate=true;markerGeometry.attributes.position.needsUpdate=true;lastState=s;lastExtent=amount;dirty=true;
+    // Ghosting needs blending, so the tower materials go transparent
+    // while any part ghosts and back to opaque when the set clears.
+    // The toggle is per material, not per part: the materials are
+    // shared per colour, and the shader carries the per-part ghost
+    // flag. Restored on tour exit and on stop change, so no other
+    // mode ever renders transparent.
+    const wantGhost=ghostedParts.size>0;
+    if(wantGhost!==lastGhost){lastGhost=wantGhost;materials.forEach(m=>{m.transparent=wantGhost;});dirty=true;}
    }
    if(s.view!==lastView||s.reset!==lastReset){fit(s.view,amount);lastView=s.view;lastReset=s.reset;}
    if(moving&&!s.isolate&&!s.focus)fit(amount>.5?'front':s.view,extentFor(amount));
@@ -772,13 +812,16 @@ export default function BuildingScene({atlas,state,onSelect,onProgress,onError,h
    // (At.mosphere, level 124, At the Top SKY, The Lounge) are 20 to
    // 30 px plates while the spire tip stays in frame, and a 30 px
    // hotspot dot with its ping ring covers any of them. While the
-   // focus is one of the three deck stops, hide all four deck dots:
-   // the orange highlight and the tour card already point at the
-   // subject. The dots return in Explode mode and at the other tour
-   // stops, and the other pilots are untouched.
+   // focus is one of the three deck stops, hide all four deck dots,
+   // plus the elevators dot: the double-deck observation elevators
+   // run straight through the deck footprint, so their dot sits on
+   // the plate too (it covered the At.mosphere slab). The orange
+   // highlight and the tour card already point at the subject. The
+   // dots return in Explode mode and at the other tour stops, and the
+   // other pilots are untouched.
    const focusPartName=s.focus?atlas.parts.find(q=>s.focus!.ids.includes(q.id))?.name.toLowerCase()??'':'';
    const burjDeckStop=pilot?.slug==='burj-khalifa'&&(s.mode??'explode')==='tour'&&(focusPartName==='at.mosphere restaurant'||focusPartName==='observation deck, level 124'||focusPartName==='at the top sky, level 148');
-   const burjDeckDot=/at\.mosphere restaurant|observation deck, level 124|at the top sky, level 148|the lounge observatory/i;
+   const burjDeckDot=/at\.mosphere restaurant|observation deck, level 124|at the top sky, level 148|the lounge observatory|double-deck observation elevators/i;
    hotspotDefs.forEach((h,k)=>{
     const i=hotspotIdx[k],dot=dots[k];
     if((s.mode??'explode')==='floors'){dot.hidden=true;if(openHotspot===k)closeHotspot();return;}

@@ -3,7 +3,7 @@
 // Builds a schematic, correctly proportioned Burj Khalifa in code and
 // writes it in the atlas binary format:
 //   public/models/burj-khalifa/atlas.json
-//   public/models/burj-khalifa/burj-khalifa-1.bin
+//   public/models/burj-khalifa/burj-khalifa-2.bin
 //
 // Sourced dimensions and facts (all verified from the pages listed in
 // ~/workspace/architectural-atlas/research/burj-khalifa-attribution.md,
@@ -450,7 +450,17 @@ addPart('suites', 'Corporate suites', 'interiors', [hexCore(13.5, 392, 440)]);
 addPart('offices', 'Corporate offices', 'interiors', [hexCore(13.5, 442, 520)]);
 addPart('skylobby-43', 'Sky lobby, level 43', 'interiors', [hexCore(16, 153.5, 156)]);
 addPart('skylobby-76', 'Sky lobby, level 76', 'interiors', [hexCore(14, 273.5, 276)]);
-addPart('atmosphere', 'At.mosphere restaurant', 'interiors', [hexCore(13, 440.5, 443.5)]);
+addPart('atmosphere', 'At.mosphere restaurant', 'interiors', [
+  hexCore(13, 440.5, 443.5), cyl(14, 14, 1.1, 0, 444, 0, 6),
+]);
+// The At.mosphere disc: like the level 124 and SKY decks, the slab
+// carries a wider protruding disc (radius 14) on top of its hex core,
+// so the deck's top face sticks out beyond the core and the curtain
+// wall and reads as an orange disc at the tour stop. Without it the
+// slab (radius 13) sits entirely inside the Corporate offices block
+// (radius 13.5) and the core, so its top face is occluded and it
+// reads only as a thin rim. The disc is 6-sided, matching the hex
+// core, and sits on the slab top (443.5) with its centre at 444.
 addPart('skylobby-123', 'Level 123 sky lobby', 'interiors', [hexCore(12.5, 444.5, 447)]);
 addPart('deck-124', 'Observation deck, level 124', 'interiors', [
   hexCore(12, 450.5, 453), cyl(14, 14, 1.1, 0, 453.5, 0, 6),
@@ -677,10 +687,10 @@ for (const r of records) {
 // killing the Tour. That is what broke the Burj tour on 2026-12-01 when
 // the Detailed model went from 103 to 104 parts under the same filename.
 // Rule: every regeneration that changes the binary MUST bump this name
-// (burj-khalifa-2.bin next) and the chunk URL below, so the new binary
+// (burj-khalifa-3.bin next) and the chunk URL below, so the new binary
 // is fetched under a fresh URL. Never reuse a chunk filename for changed
 // bytes.
-const binName = 'burj-khalifa-1.bin';
+const binName = 'burj-khalifa-2.bin';
 fs.writeFileSync(path.join(outDir, binName), buffer);
 // The atlas validator resolves chunk files by basename against
 // public/models/, so a copy lives there too; the canonical file is the one
@@ -723,7 +733,7 @@ const atlas = {
     bounds: r.bounds,
   })),
   concepts: records.map((r) => ({ id: r.part.id, name: r.part.name, elements: [r.part.id] })),
-  chunks: [{ url: '/models/burj-khalifa/burj-khalifa-1.bin', bytes: offset }],
+  chunks: [{ url: '/models/burj-khalifa/burj-khalifa-2.bin', bytes: offset }],
   triangles,
   // Very tall and thin (828 m against a ~116 m base), so the exploded cloud
   // climbs steeply; 1.4 keeps the full height in frame, matching the

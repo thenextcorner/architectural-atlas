@@ -1,7 +1,7 @@
 import type {Part} from './atlas';
 import {COLOSSEUM_LAYERS, COLOSSEUM_TOUR, colosseumLayer, FLOOR_GAP} from './colosseum-pilot';
 import {EMPIRE_STATE_LAYERS, EMPIRE_STATE_TOUR, empireStateLayer, EMPIRE_STATE_FLOOR_GAP, EMPIRE_STATE_LAYER_TOPS, empireStateConcealedSystems, empireStateConcealedParts} from './empire-state-pilot';
-import {BURJ_KHALIFA_LAYERS, BURJ_KHALIFA_TOUR, burjKhalifaLayer, BURJ_KHALIFA_FLOOR_GAP, BURJ_KHALIFA_LAYER_TOPS, burjKhalifaConcealedSystems, burjKhalifaConcealedParts} from './burj-khalifa-pilot';
+import {BURJ_KHALIFA_LAYERS, BURJ_KHALIFA_TOUR, burjKhalifaLayer, BURJ_KHALIFA_FLOOR_GAP, BURJ_KHALIFA_LAYER_TOPS, burjKhalifaConcealedSystems, burjKhalifaConcealedParts, burjKhalifaGhostedParts} from './burj-khalifa-pilot';
 
 /** A building with Floors and Tour modes. The Colosseum was the first
  * pilot; the Empire State Building is the second; the Burj Khalifa is
@@ -29,6 +29,14 @@ export interface Pilot {
   concealedSystems(stopPart: string): string[];
   /** Named parts hidden for a tour stop. */
   concealedParts(stopPart: string): string[];
+  /** Named parts ghosted for a tour stop: they render as a translucent
+   * shell instead of being hidden, so the building stays one
+   * continuous stack and the subject still reads through the shell.
+   * Currently unused: ghosting was tried for the Burj deck stops and
+   * the per-part flag never reached the shader (see
+   * burjKhalifaGhostedParts), so every pilot returns empty and the
+   * shell stays solid. The hook stays for a future attempt. */
+  ghostedParts(stopPart: string): string[];
   /** Optional explicit layer tops (model units, one per layer, lowest to
    * highest). When present the scene uses these for the floor-label
    * anchors and the contact-disc receivers instead of the max part top
@@ -72,6 +80,7 @@ const COLOSSEUM_PILOT: Pilot = {
   floorsHiddenSystems: ['ruin', 'materials'],
   concealedSystems: () => [],
   concealedParts: () => [],
+  ghostedParts: () => [],
 };
 
 const EMPIRE_STATE_PILOT: Pilot = {
@@ -83,6 +92,7 @@ const EMPIRE_STATE_PILOT: Pilot = {
   floorsHiddenSystems: [],
   concealedSystems: empireStateConcealedSystems,
   concealedParts: empireStateConcealedParts,
+  ghostedParts: () => [],
   layerTops: EMPIRE_STATE_LAYER_TOPS,
   floorsAim: {base: 0.28, slope: 0.7},
   floorsReservedH: 320,
@@ -98,6 +108,7 @@ const BURJ_KHALIFA_PILOT: Pilot = {
   floorsHiddenSystems: [],
   concealedSystems: burjKhalifaConcealedSystems,
   concealedParts: burjKhalifaConcealedParts,
+  ghostedParts: burjKhalifaGhostedParts,
   layerTops: BURJ_KHALIFA_LAYER_TOPS,
   floorsAim: {base: 0.28, slope: 0.7},
   floorsReservedH: 320,

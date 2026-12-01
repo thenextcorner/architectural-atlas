@@ -117,36 +117,45 @@ export function burjKhalifaConcealedSystems(stopPart: string): string[] {
   return [];
 }
 
-/** Named parts hidden for a tour stop: only the parts that block the
- * steep top-down sightline to the slab, or sit directly on it as a lid.
- * The slab is a thin plate inside the core, so its own system cannot
- * stay: the core part that contains it and the curtain wall shell
- * around it must go, plus the elevator shafts that pass through its
- * footprint and the thin plates directly above it (they sit 0.002 to
+/** Named parts hidden for a tour stop. Almost none: hiding is what
+ * broke the deck stops. The one exception is the three thin
+ * horizontal lids directly above the At.mosphere slab at stop 4
+ * (the sky lobby and the two decks above it). They sit 0.002 to
  * 0.02 above the slab with nearly the same footprint, so from the
- * 50-degree camera they cover the slab's top face and it reads only
- * as a thin rim). Everything else stays: the core below the slab, the
- * Corporate suites pedestal under it, the core crown and crown
- * cladding above it, and the spire, so the tower reads continuous.
- * Stop 4, At.mosphere (slab top 1.286): the core upper and the
- * curtain wall contain it, Corporate offices sit on it as a lid, the
- * three shafts pass through it, and the sky lobby and the two decks
- * above it cover its top face. Stop 5, level 124 (slab top 1.316):
- * the same envelope, plus the level 125 deck above it; the sky lobby
- * and the At.mosphere slab below it stay as the stack under the
- * subject. Stop 6, At the Top SKY (slab top 1.618): the core crown
- * contains it and the curtain wall and the core shafts surround it;
- * the Lounge, crown cladding and spire base above it sit clear of the
- * sightline (about 0.06 off it), so they stay and the crown reads
- * connected. The crown itself is split at the SKY slab in the model
- * (scripts/generate-burj-khalifa.mjs): only the UPPER half hides, so
- * the lower half (topping exactly at the slab's underside) stays as
- * the shaft the disc sits on; without the split the disc floated with
- * a gap on both sides. The other stops are exterior and hide nothing. */
+ * 50-degree camera they cover the slab's top face. Hiding them does
+ * not break the tower: they are thin plates, not the vertical shell,
+ * and the solid core and curtain wall bridge the band around them,
+ * so the silhouette stays continuous and the disc sits on the solid
+ * shaft below it. The vertical shell is never hidden: that is the
+ * gap. Corporate offices stays solid: the At.mosphere disc now
+ * sticks out beyond it (see the generator), so it does not cover
+ * the disc's top face. */
 export function burjKhalifaConcealedParts(stopPart: string): string[] {
   const lower = stopPart.toLowerCase();
-  if (lower === 'at.mosphere restaurant') return ['Central core, upper', 'Curtain wall, central core', 'Corporate offices', 'Core elevator shafts', 'Double-deck observation elevators', 'Service elevators', 'Level 123 sky lobby', 'Observation deck, level 124', 'Observation deck, level 125'];
-  if (lower === 'observation deck, level 124') return ['Central core, upper', 'Curtain wall, central core', 'Corporate offices', 'Core elevator shafts', 'Double-deck observation elevators', 'Service elevators', 'Observation deck, level 125'];
-  if (lower === 'at the top sky, level 148') return ['Central core, crown, upper', 'Curtain wall, central core', 'Core elevator shafts'];
+  if (lower === 'at.mosphere restaurant') return ['Level 123 sky lobby', 'Observation deck, level 124', 'Observation deck, level 125'];
+  if (lower === 'observation deck, level 124') return ['Observation deck, level 125'];
+  return [];
+}
+
+/** Named parts ghosted for a tour stop. None. Ghosting was the
+ * round-5 approach: render the shell around the deck slab
+ * translucent instead of hiding it, so the tower stays continuous
+ * and the slab reads through it. It does not work in this scene.
+ * The per-part ghost flag was tried four ways (a separate ghost
+ * texture, the green channel of the selection texture, the green
+ * channel of the highlight texture, and the W channel of the
+ * part-state texture with 2 for ghosted), and in every case the
+ * data was confirmed in the JavaScript array yet sampled as zero
+ * in the shader, while the equivalent mechanisms for the highlight
+ * (R channel) and visibility (W 0/1) work. A hardcoded partGhost
+ * in the vertex shader did make the parts vanish, so the shader
+ * injection itself is sound; the data-driven flag never arrives.
+ * The fix instead is geometric: the shell stays solid (so the
+ * tower is continuous, no gap) and the At.mosphere slab carries a
+ * protruding disc like the level 124 and SKY decks, whose top face
+ * sticks out beyond the shell and reads as a disc. See
+ * scripts/generate-burj-khalifa.mjs. The ghost infrastructure in
+ * app/scene.tsx is dormant while this returns empty. */
+export function burjKhalifaGhostedParts(stopPart: string): string[] {
   return [];
 }
