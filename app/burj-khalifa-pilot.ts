@@ -100,28 +100,53 @@ export function burjKhalifaLayer(p: Part): number {
   return 5;
 }
 
-/** Systems hidden for a tour stop, so an interior subject reads. The
- * three deck stops (At.mosphere, At the Top, At the Top SKY) are thin
- * slabs inside the central core: the core is a solid prism around
- * them, the central curtain wall is a shell around that, and the
- * elevator shafts pass through the slab's own footprint, so no
- * sightline reaches the slab while any of the three stands. Hiding
- * them leaves the wings below, the interiors stack around the slab,
- * and the spire above, so the slab reads as one plate in the tower.
- * The other stops are exterior and hide nothing. */
+/** Systems hidden for a tour stop. None: hiding a whole system was the
+ * bug that broke the deck stops. The three deck slabs sit inside the
+ * core, and the core IS the tower above the wings (the wings end at
+ * 1.093): hiding 'core', 'cladding' and 'elevators' gutted the whole
+ * band from the wing tops to the spire base, so the crown and spire
+ * read as floating assemblies and the slabs as discs in mid-air. The
+ * live scene state proved the tower was never displaced (explode 0,
+ * every part offset 0 at all seven stops); the separation was the void
+ * the hiding left. The hiding is per part now, in
+ * burjKhalifaConcealedParts below: only the parts that block the
+ * steep top-down sightline to the slab go, and the rest of the tower
+ * (core below the slab, core crown, crown cladding, spire) stays, so
+ * the slab reads as one plate in an intact tower. */
 export function burjKhalifaConcealedSystems(stopPart: string): string[] {
-  const lower = stopPart.toLowerCase();
-  if (lower === 'at.mosphere restaurant' || lower === 'observation deck, level 124' || lower === 'at the top sky, level 148') return ['core', 'cladding', 'elevators'];
   return [];
 }
 
-/** Named parts hidden for a tour stop. The Corporate offices block
- * (1.281 to 1.507) encloses both the At.mosphere slab and the
- * level 124 deck, so those two stops hide it. The SKY slab sits
- * above the offices block inside the core crown, which is already
- * hidden by the system concealment, so it needs no part hidden. */
+/** Named parts hidden for a tour stop: only the parts that block the
+ * steep top-down sightline to the slab, or sit directly on it as a lid.
+ * The slab is a thin plate inside the core, so its own system cannot
+ * stay: the core part that contains it and the curtain wall shell
+ * around it must go, plus the elevator shafts that pass through its
+ * footprint and the thin plates directly above it (they sit 0.002 to
+ * 0.02 above the slab with nearly the same footprint, so from the
+ * 50-degree camera they cover the slab's top face and it reads only
+ * as a thin rim). Everything else stays: the core below the slab, the
+ * Corporate suites pedestal under it, the core crown and crown
+ * cladding above it, and the spire, so the tower reads continuous.
+ * Stop 4, At.mosphere (slab top 1.286): the core upper and the
+ * curtain wall contain it, Corporate offices sit on it as a lid, the
+ * three shafts pass through it, and the sky lobby and the two decks
+ * above it cover its top face. Stop 5, level 124 (slab top 1.316):
+ * the same envelope, plus the level 125 deck above it; the sky lobby
+ * and the At.mosphere slab below it stay as the stack under the
+ * subject. Stop 6, At the Top SKY (slab top 1.618): the core crown
+ * contains it and the curtain wall and the core shafts surround it;
+ * the Lounge, crown cladding and spire base above it sit clear of the
+ * sightline (about 0.06 off it), so they stay and the crown reads
+ * connected. The crown itself is split at the SKY slab in the model
+ * (scripts/generate-burj-khalifa.mjs): only the UPPER half hides, so
+ * the lower half (topping exactly at the slab's underside) stays as
+ * the shaft the disc sits on; without the split the disc floated with
+ * a gap on both sides. The other stops are exterior and hide nothing. */
 export function burjKhalifaConcealedParts(stopPart: string): string[] {
   const lower = stopPart.toLowerCase();
-  if (lower === 'at.mosphere restaurant' || lower === 'observation deck, level 124') return ['Corporate offices'];
+  if (lower === 'at.mosphere restaurant') return ['Central core, upper', 'Curtain wall, central core', 'Corporate offices', 'Core elevator shafts', 'Double-deck observation elevators', 'Service elevators', 'Level 123 sky lobby', 'Observation deck, level 124', 'Observation deck, level 125'];
+  if (lower === 'observation deck, level 124') return ['Central core, upper', 'Curtain wall, central core', 'Corporate offices', 'Core elevator shafts', 'Double-deck observation elevators', 'Service elevators', 'Observation deck, level 125'];
+  if (lower === 'at the top sky, level 148') return ['Central core, crown, upper', 'Curtain wall, central core', 'Core elevator shafts'];
   return [];
 }

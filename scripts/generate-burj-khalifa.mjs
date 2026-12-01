@@ -59,7 +59,7 @@
 // The model uses 27 stepped tiers (nine per wing, staggered 13 m so the
 // setbacks spiral) as a schematic reading of the sourced 27 setbacks.
 //
-// Granularity: 102 named parts across 11 systems. Every explanation is
+// Granularity: 104 named parts across 11 systems. Every explanation is
 // either a sourced fact (see the research notes above) or explicitly
 // marked schematic.
 //
@@ -240,7 +240,17 @@ addPart('forecourt', 'Arrival forecourt', 'podium', [box(75, 150, -0.4, 0, -35, 
 addPart('core-lower', 'Central core, lower', 'core', [hexCore(20, 0, 156)]);
 addPart('core-middle', 'Central core, middle', 'core', [hexCore(19, 156, 377)]);
 addPart('core-upper', 'Central core, upper', 'core', [hexCore(17, 377, 520)]);
-addPart('core-crown', 'Central core, crown', 'core', [hexCore(14, 520, CORE_TOP)]);
+// The crown is split at the At the Top SKY slab (554.2 to 557.2): the
+// slab sits inside the crown, so the deck stop must hide the crown
+// above the slab while the crown below it stays as the shaft the slab
+// sits on. A single crown part cannot do both: hiding it gutted the
+// band under the slab and left the disc floating. The lower half tops
+// exactly at the slab's underside (554.2) and the upper half starts
+// exactly at its top (557.2), so at every other stop the two halves
+// and the slab stack with no gap, and both halves stay in Floors
+// layer 5 by centre height (1.557 and 1.658), so Floors is unchanged.
+addPart('core-crown-lower', 'Central core, crown, lower', 'core', [hexCore(14, 520, 554.2)]);
+addPart('core-crown-upper', 'Central core, crown, upper', 'core', [hexCore(14, 557.2, CORE_TOP)]);
 
 // --- Wings: 27 stepped tiers, nine per wing (schematic heights).
 for (const w of WINGS) {
@@ -531,7 +541,8 @@ const explanations = {
   'central core, lower': 'The lower section of the hexagonal buttressed core, the structural spine that carries the tower\u2019s height. The Y-shaped tripartite plan of three wings on a central core is sourced; core radii are schematic.',
   'central core, middle': 'The middle section of the hexagonal buttressed core, narrowing as the wings step back around it. Radii are schematic.',
   'central core, upper': 'The upper section of the hexagonal buttressed core above the last wing setbacks. Radii are schematic.',
-  'central core, crown': 'The crown of the concrete core, rising to the 585.4 m top-floor level where the steelwork takes over. The structure is all reinforced concrete to level 156. Radii are schematic.',
+  'central core, crown, lower': 'The lower half of the crown of the concrete core, below the At the Top SKY deck, rising toward the 585.4 m top-floor level where the steelwork takes over. Radii are schematic.',
+  'central core, crown, upper': 'The upper half of the crown of the concrete core, above the At the Top SKY deck, rising to the 585.4 m top-floor level where the steelwork takes over. Radii are schematic.',
   'spire base steelwork': 'The steel braced frame from level 156 (585.4 m) upward, where the concrete structure ends. Above the pinnacle base the spire is 242.5 m of structural steel weighing more than 4,000 tonnes. Taper is schematic.',
   'spire cross bracing': 'Diagonal steel bracing on the spire base, part of the braced-frame system above level 156. Bracing layout is schematic.',
   'pinnacle pipe': 'The central pinnacle pipe: 200 m tall, weighing 350 tonnes, rising to the 828 m tip. It also houses communications equipment. Diameter is schematic.',
