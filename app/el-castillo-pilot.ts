@@ -82,7 +82,7 @@ export const EL_CASTILLO_TOUR: string[] = [
   'Cenote water body',
 ];
 
-export const EL_CASTILLO_FLOOR_GAP = 0.38;
+export const EL_CASTILLO_FLOOR_GAP = 0.5;
 
 /** Layer tops for the floor-label anchors and the contact-disc
  * receivers. The bulk top of each layer, measured from the Detailed
@@ -134,14 +134,28 @@ export function elCastilloLayer(p: Part): number {
  * plaza surface, so hiding it leaves the pyramid standing on the
  * tan plaza, which is what a visitor sees. The cenote stop hides
  * no system: the water is the subject there, and the bedrock and
- * cap hide as named parts instead. */
+ * cap hide as named parts instead. Every stop also hides the
+ * astronomy-and-orientation system: the azimuth sightline is a long
+ * flat slab at ground level that slices diagonally across the model
+ * in every tour frame, and the equinox sun path arc sweeps across
+ * the top of the frame; both are About items, not tour subjects, and
+ * the tour card carries the astronomy. The azimuth sightline stays
+ * as a hotspot dot in Explode mode. The equinox stop also hides the
+ * inner-substructure system: the inner pyramid, seen through the
+ * open north stairwell from the west north west, sits in front of
+ * the shadow band in screen space and covers it (proved by turning
+ * the systems back on one at a time: the band reads with every
+ * other system on, and vanishes the moment the inner pyramid
+ * returns). The band is the subject there, and the inner pyramid
+ * is not. */
 export function elCastilloConcealedSystems(stopPart: string): string[] {
   const lower = stopPart.toLowerCase();
-  if (lower === 'cenote water body') return [];
+  if (lower === 'cenote water body') return ['astronomy-and-orientation'];
+  if (lower === 'equinox shadow band') return ['foundation-hydrology', 'astronomy-and-orientation', 'inner-substructure'];
   if (lower === 'chacmool figure, torso and head' || lower === 'red jaguar throne, body' || lower === 'bone rows, south chamber back wall') {
-    return ['terrace-shells', 'terrace-decks', 'grand-stairways', 'balustrades', 'serpent-sculpture', 'summit-temple', 'foundation-hydrology'];
+    return ['terrace-shells', 'terrace-decks', 'grand-stairways', 'balustrades', 'serpent-sculpture', 'summit-temple', 'foundation-hydrology', 'astronomy-and-orientation'];
   }
-  return ['foundation-hydrology'];
+  return ['foundation-hydrology', 'astronomy-and-orientation'];
 }
 
 /** The cenote water and its shaft: the parts below ground that the
@@ -175,12 +189,30 @@ export const EL_CASTILLO_CENOTE_PARTS = ['Cenote shaft, north half', 'Cenote sha
  * them on its way down to the water. The rim ring stays and frames
  * the cavity's mouth. Every other stop hides the cenote water and
  * shaft (see EL_CASTILLO_CENOTE_PARTS): underground, it is not the
- * subject there, and the scene does not occlude it. */
+ * subject there, and the scene does not occlude it. The equinox
+ * stop also hides the west plumed serpent body: the tube weaves
+ * across the shadow band's face and covers it, and the band is the
+ * subject there. The jaguar and bone stops also hide the tunnel
+ * shaft: the long diagonal shaft crosses the interior frame and is
+ * not the subject. Round 2: the serpent heads stop hides both
+ * plumed serpent bodies, because the green tube hangs down in front
+ * of the northwest head and covers it. The equinox stop hides both
+ * west balustrade ramps as well as both serpent bodies: the band's
+ * west face sits flush with (a hair inside) the ramp's west face,
+ * so the ramp covers it and no orange reads, and the east body
+ * crosses the frame; with the ramps gone the band reads as a free
+ * orange ribbon where the shadows fall. The jaguar stop hides the
+ * inner temple wall ring too: the ring is the wall that forces any
+ * outside camera above 50 degrees, from where the jaguar reads as
+ * a slab; with the ring gone the camera drops to about 27 degrees
+ * from the south east and the jaguar reads in profile. */
 export function elCastilloConcealedParts(stopPart: string): string[] {
   const lower = stopPart.toLowerCase();
+  if (lower === 'serpent head, northwest base: cranium') return ['Plumed serpent body, west balustrade', 'Plumed serpent body, east balustrade', ...EL_CASTILLO_CENOTE_PARTS];
+  if (lower === 'equinox shadow band') return ['West balustrade, north stair, lower ramp', 'West balustrade, north stair, upper ramp', 'Plumed serpent body, west balustrade', 'Plumed serpent body, east balustrade', ...EL_CASTILLO_CENOTE_PARTS];
   if (lower === 'chacmool figure, torso and head') return ['Summit floor plate', 'Final step capstone (the 365th step)', 'Inner temple roof slab', 'North chamber, inner temple (Hall of Offerings)', ...EL_CASTILLO_CENOTE_PARTS];
-  if (lower === 'red jaguar throne, body') return ['Summit floor plate', 'Final step capstone (the 365th step)', 'Inner temple roof slab', 'South chamber, inner temple (Chamber of Sacrifices)', ...EL_CASTILLO_CENOTE_PARTS];
-  if (lower === 'bone rows, south chamber back wall') return ['Summit floor plate', 'Final step capstone (the 365th step)', 'Inner temple roof slab', 'North chamber, inner temple (Hall of Offerings)', ...EL_CASTILLO_CENOTE_PARTS];
+  if (lower === 'red jaguar throne, body') return ['Summit floor plate', 'Final step capstone (the 365th step)', 'Inner temple roof slab', 'South chamber, inner temple (Chamber of Sacrifices)', 'Inner temple wall ring', 'Tunnel shaft', ...EL_CASTILLO_CENOTE_PARTS];
+  if (lower === 'bone rows, south chamber back wall') return ['Summit floor plate', 'Final step capstone (the 365th step)', 'Inner temple roof slab', 'North chamber, inner temple (Hall of Offerings)', 'Tunnel shaft', ...EL_CASTILLO_CENOTE_PARTS];
   if (lower === 'cenote water body') return ['Cenote shaft, north half', 'Cenote shaft, south half', 'Bedrock block, northeast quadrant', 'Bedrock block, northwest quadrant', 'Bedrock block, southeast quadrant', 'Bedrock block, southwest quadrant', 'Limestone cap sheet'];
   return [...EL_CASTILLO_CENOTE_PARTS];
 }
@@ -197,9 +229,17 @@ export function elCastilloConcealedParts(stopPart: string): string[] {
  * 1.2 units below it, and they read as a blue water tank in front
  * of the pyramid. The bedrock and the limestone cap stay as the
  * foundation slab; the cenote is a Tour subject (stop 9), not a
- * Floors layer. */
+ * Floors layer. The balustrade ramps hide by system (see pilot.ts):
+ * the sloped parapets read as a stray dark diagonal bar crossing
+ * the lower-terraces stairway at full separation; the terraces and
+ * the stairs still read without them. The stair spine cores hide
+ * too: each spine is a tall diagonal slab spanning the whole stair,
+ * assigned to one layer by its centre height, so at full separation
+ * it sticks out of its plate and reads as a stray dark diagonal bar
+ * crossing the lower-terraces stairway; the treads still read as
+ * the stair without it. */
 export function elCastilloFloorsHiddenParts(): string[] {
-  return ['Plaza paving, northeast quarter', 'Plaza paving, northwest quarter', 'Plaza paving, southeast quarter', 'Plaza paving, southwest quarter', 'North approach causeway', 'Plaza floor', ...EL_CASTILLO_CENOTE_PARTS];
+  return ['Plaza paving, northeast quarter', 'Plaza paving, northwest quarter', 'Plaza paving, southeast quarter', 'Plaza paving, southwest quarter', 'North approach causeway', 'Plaza floor', 'Stair spine core, north stair', 'Stair spine core, east stair', 'Stair spine core, south stair', 'Stair spine core, west stair', ...EL_CASTILLO_CENOTE_PARTS];
 }
 
 /** Named parts ghosted for a tour stop. None. Ghosting does not work

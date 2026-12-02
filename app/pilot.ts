@@ -128,7 +128,7 @@ const EL_CASTILLO_PILOT: Pilot = {
   tour: EL_CASTILLO_TOUR,
   floorGap: EL_CASTILLO_FLOOR_GAP,
   layerOf: elCastilloLayer,
-  floorsHiddenSystems: ['astronomy-and-orientation'],
+  floorsHiddenSystems: ['astronomy-and-orientation', 'balustrades'],
   floorsHiddenParts: elCastilloFloorsHiddenParts(),
   concealedSystems: elCastilloConcealedSystems,
   concealedParts: elCastilloConcealedParts,

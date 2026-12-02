@@ -148,17 +148,21 @@ export default function Viewer({slug}:{slug:string}){
    else if(pilot.slug==='burj-khalifa'&&lower==='wing a setback terraces'){setTourHighlight(atlas.parts.filter(p=>p.system==='tiers').map(p=>p.id));setTourHighlightSector(null);}
    else if(pilot.slug==='burj-khalifa'&&lower==='burj khalifa lake'){setTourHighlight(atlas.parts.filter(p=>p.system==='lake').map(p=>p.id));setTourHighlightSector(null);}
    else if(pilot.slug==='burj-khalifa'){setTourHighlight([part.id]);setTourHighlightSector(null);}
-   // El Castillo pilot: the serpent heads stop highlights the whole
-   // head (cranium plus jaw), the steps stop highlights all three
+   // El Castillo pilot: the serpent heads stop highlights both heads
+   // (cranium plus jaw each), the steps stop highlights all three
    // north flights (the 91 steps are the whole stair, not one
-   // flight), the temple stop highlights the whole summit temple
+   // flight), the capstone stop highlights the summit platform
+   // whole (the capstone plus the floor plate: the platform is the
+   // 365th step, not the small capstone alone), the temple stop
+   // highlights the whole summit temple
    // (the wall is one small part of it), the Chac Mool stop
    // highlights the figure plus its bowl, the jaguar stop highlights
    // the whole throne (body, head, legs and tail), and the cenote
    // stop highlights the water body plus the water plane. Every
    // other stop highlights its own part.
-   else if(pilot.slug==='el-castillo'&&lower==='serpent head, northwest base: cranium'){setTourHighlight(atlas.parts.filter(p=>/serpent head, northwest base/i.test(p.name)).map(p=>p.id));setTourHighlightSector(null);}
+   else if(pilot.slug==='el-castillo'&&lower==='serpent head, northwest base: cranium'){setTourHighlight(atlas.parts.filter(p=>/serpent head, (northwest|northeast) base/i.test(p.name)).map(p=>p.id));setTourHighlightSector(null);}
    else if(pilot.slug==='el-castillo'&&lower==='lower flight, north stair'){setTourHighlight(atlas.parts.filter(p=>/flight, north stair/i.test(p.name)).map(p=>p.id));setTourHighlightSector(null);}
+   else if(pilot.slug==='el-castillo'&&lower==='final step capstone (the 365th step)'){setTourHighlight(atlas.parts.filter(p=>/final step capstone|summit floor plate/i.test(p.name)).map(p=>p.id));setTourHighlightSector(null);}
    else if(pilot.slug==='el-castillo'&&lower==='north wall, west of doorway'){setTourHighlight(atlas.parts.filter(p=>/north wall|doorway jamb|doorway lintel|doorway threshold|doorway frieze/i.test(p.name)).map(p=>p.id));setTourHighlightSector(null);}
    else if(pilot.slug==='el-castillo'&&lower==='chacmool figure, torso and head'){setTourHighlight(atlas.parts.filter(p=>/chacmool/i.test(p.name)).map(p=>p.id));setTourHighlightSector(null);}
    else if(pilot.slug==='el-castillo'&&lower==='red jaguar throne, body'){setTourHighlight(atlas.parts.filter(p=>/red jaguar throne/i.test(p.name)).map(p=>p.id));setTourHighlightSector(null);}

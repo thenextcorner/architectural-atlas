@@ -592,18 +592,25 @@ export default function BuildingScene({atlas,state,onSelect,onProgress,onError,h
      if(pilot?.slug==='burj-khalifa'&&focusPart&&focusPart.name.toLowerCase()==='pinnacle pipe'){
       atlas.parts.forEach((p,i)=>{if(p.system==='spire')box.union(bounds[i].clone().translate(new T.Vector3(data[i*4],data[i*4+1],data[i*4+2])));});
      }
-     // El Castillo pilot: three stops frame a whole assembly, not one
-     // part. The serpent heads stop frames the whole head (cranium
-     // plus jaw); the steps stop frames the whole north stair (all
-     // three flights plus the landing apron), because the 91 steps
-     // are the stair, not one flight; the temple stop frames the
-     // whole summit temple (the wall is one small part of it). The
-     // focus part stays the single hotspot part, so the concealment
-     // still keys off it.
+     // El Castillo pilot: five stops frame a whole assembly, not one
+     // part. The serpent heads stop frames both heads (cranium plus
+     // jaw each): the card is about the heads in the plural, and the
+     // stair base with both balustrades is the subject. The steps
+     // stop frames the whole north stair (all three flights plus the
+     // landing apron), because the 91 steps are the stair, not one
+     // flight; the capstone stop frames the summit platform (the
+     // capstone plus the summit floor plate), because the platform
+     // is the 365th step, not the small capstone alone; the jaguar
+     // stop frames the whole throne (body, head, legs and tail);
+     // the temple stop frames the whole summit temple (the wall is
+     // one small part of it). The focus part stays the single
+     // hotspot part, so the concealment still keys off it.
      if(pilot?.slug==='el-castillo'&&focusPart){
       const fl=focusPart.name.toLowerCase();
-      if(fl==='serpent head, northwest base: cranium'){atlas.parts.forEach((p,i)=>{if(/serpent head, northwest base/i.test(p.name))box.union(bounds[i].clone().translate(new T.Vector3(data[i*4],data[i*4+1],data[i*4+2])));});}
+      if(fl==='serpent head, northwest base: cranium'){atlas.parts.forEach((p,i)=>{if(/serpent head, (northwest|northeast) base/i.test(p.name))box.union(bounds[i].clone().translate(new T.Vector3(data[i*4],data[i*4+1],data[i*4+2])));});}
       else if(fl==='lower flight, north stair'){atlas.parts.forEach((p,i)=>{if(/flight, north stair/i.test(p.name)||p.name==='Landing apron, north stair')box.union(bounds[i].clone().translate(new T.Vector3(data[i*4],data[i*4+1],data[i*4+2])));});}
+      else if(fl==='final step capstone (the 365th step)'){atlas.parts.forEach((p,i)=>{if(p.name==='Final step capstone (the 365th step)'||p.name==='Summit floor plate')box.union(bounds[i].clone().translate(new T.Vector3(data[i*4],data[i*4+1],data[i*4+2])));});}
+      else if(fl==='red jaguar throne, body'){atlas.parts.forEach((p,i)=>{if(/red jaguar throne/i.test(p.name))box.union(bounds[i].clone().translate(new T.Vector3(data[i*4],data[i*4+1],data[i*4+2])));});}
       else if(fl==='north wall, west of doorway'){atlas.parts.forEach((p,i)=>{if(p.system==='summit-temple')box.union(bounds[i].clone().translate(new T.Vector3(data[i*4],data[i*4+1],data[i*4+2])));});}
      }
      if(!box.isEmpty()){
@@ -802,37 +809,98 @@ export default function BuildingScene({atlas,state,onSelect,onProgress,onError,h
       // was a speck. The second cameras went too far the other way
       // (40 degrees, fit 4.0): the bedrock slab, a flat blue table
       // 4.8 m across, filled the frame face-on and the pyramid shrank
-      // to the top edge. The north-face stops now sit at about 25
-      // degrees with a tighter fit, so the pyramid face fills the
-      // frame and the ground reads as a band at the base, and the
-      // foundation hides at every stop except the cenote (the scene
+      // to the top edge. The third cameras sat at about 25 degrees
+      // with a tighter fit, so the pyramid face fills the frame, and
+      // the foundation hides at every stop except the cenote (the scene
       // does not occlude below-ground parts, so the bedrock slab
       // rendered on top of the inner pyramid and the subjects). The
-      // capstone stop looks down from the north at about 38 degrees,
-      // so the thin capstone reads as a plate on the summit floor
-      // instead of an edge-on stripe, and tight enough that the
-      // ground disc stays out of the frame. The temple stop pulls
-      // back to fit 2.3: at fit 1.1 the whole-system highlight made
-      // the temple one orange block that filled the frame edge to
-      // edge. The three inner-temple stops frame the whole revealed
-      // inner pyramid (fit 2.8), not just the little room: the outer
-      // pyramid is hidden for those stops, the roof slab and the
-      // chamber box are gone, the wall ring frames the room, and the
-      // subject sits at the centre with the inner pyramid below it.
-      // The cenote stop looks down from the south east at the water
-      // below the pyramid, with the shaft shells, the bedrock and
-      // the limestone cap hidden so the sightline reaches the water.
+      // live click test failed five of those stops: the framing was
+      // still a middle distance that showed neither the whole pyramid
+      // nor the subject, too close and too steep, cropping the pyramid
+      // and hiding subject bases behind the tour card, and the
+      // azimuth sightline sliced across every frame. Fix round: each
+      // failing stop now commits to its subject. The serpent heads
+      // stop is a close-up of the stair base from the north at about
+      // 11 degrees, both heads with the balustrades and the lower
+      // stair behind them, so the heads (which carry a snout, a brow
+      // ridge and two eyes each) read as heads. The shadow stop pulls
+      // back to fit 2.8 and looks from the west north west, so the
+      // whole north face with the summit is in frame and the band's
+      // face, which looks west, reads as a diagonal orange ribbon on
+      // the balustrade; the west serpent body hides for this stop
+      // because its tube weaves across the band, and the inner
+      // pyramid hides too because it covers the band from this angle
+      // (see elCastilloConcealedSystems). The capstone stop
+      // pulls back to fit 2.0 at about 29 degrees and frames the
+      // summit platform (highlighted whole) with the temple behind
+      // it, so the platform reads as one distinct orange step. The
+      // temple stop pulls in to fit 1.6 at about 16 degrees, so the
+      // north wall and the doorway read face-on and the temple clears
+      // the card. The jaguar stop pulls in to fit 0.7 from the south
+      // at about 51 degrees with the aim raised above the figure, so
+      // the sightline clears the wall ring and the figure reads at
+      // about 180 px wide. The bone rows stop looks from the south
+      // at about 32 degrees, so the two rows read face-on as two
+      // parallel red bars on the back wall. The azimuth sightline and
+      // the sun path arc hide during the whole tour (see
+      // elCastilloConcealedSystems), and the current stop's hotspot
+      // dots hide too, so no dot covers a small subject. The three
+      // passing stops (steps, Chac Mool, cenote) keep their cameras.
+      // Round 2, from the probe of round 1: the heads close-up at
+      // fit 0.85 was still a jumble of stair treads filling the
+      // frame, so the heads stop pulls back to fit 1.7 at about 12
+      // degrees, both heads with the stair base and the balustrades
+      // in context, and both serpent bodies hide because the green
+      // tube hangs down in front of the northwest head. The shadow
+      // band still did not read: its west face sits flush with (a
+      // hair inside) the west ramp's west face, so the ramp covers
+      // it, and the east serpent body crossed the frame, so the
+      // equinox stop now hides both west ramps and both serpent
+      // bodies and the band reads as a free orange ribbon. The
+      // capstone stop drops to about 19 degrees at fit 2.2, so the
+      // platform's edge reads as a step with the temple behind it
+      // instead of a top-down jumble. The temple stop centres the
+      // temple (aim 2.2) at fit 1.4 and about 14 degrees, so the
+      // whole temple including its base and the doorway clears the
+      // card. The jaguar stop hides the inner temple wall ring and
+      // drops to about 27 degrees from the south east, so the jaguar
+      // reads in profile (head, body, legs, tail) instead of as a
+      // red slab from above. Round 3, from the probe of round 2: the
+      // heads are only 1.75 m tall (0.14 units), so at fit 1.7 they
+      // were 70 px and did not read; the heads stop pulls in to fit
+      // 1.0 at about 11 degrees, both heads about 100 px with the
+      // stair base and the balustrades in context. The shadow band
+      // still did not read even with the ramps and the serpent bodies
+      // hidden; the diagnostic (systems back on one at a time) proved
+      // the inner pyramid covers it from the west north west, so the
+      // equinox stop now hides the inner-substructure system as well
+      // and pulls in to fit 2.8 so the seven triangles are bigger.
+      // The capstone stop centres the platform (aim 2.2) at fit 2.4,
+      // so the whole platform clears the card. The temple stop pulls
+      // back to fit 1.8 and centres the temple (aim 2.22), so the
+      // whole temple including its base and the doorway clears the
+      // card. Round 4, from the probe of round 3: raising the aim
+      // moves the subject DOWN in the frame (the aim is the point the
+      // camera looks at, so a point below a higher aim sits lower),
+      // which is why the heads at aim 0.35 and the platform at aim
+      // 2.2 both slid behind the card. The heads stop drops the aim
+      // to 0.1, so the heads (centre 0.25) sit above the card; the
+      // capstone stop drops the aim to 1.8 at fit 2.0, so the platform
+      // sits above the card with the temple behind it. The temple
+      // stop drops to about 8 degrees at fit 1.4, so the north wall
+      // reads face-on and the doorway opening reads as a rectangle
+      // instead of a foreshortened slot.
       if(pilot?.slug==='el-castillo'&&focusPart){
        const fl=focusPart.name.toLowerCase();
        const elFit=(f:number)=>Math.max(.07,f/(2*Math.tan(halfFov))*1.35);
-       if(fl==='serpent head, northwest base: cranium'){dir=new T.Vector3(-0.55,0.45,-0.75).normalize();distance=elFit(2.8);aim=new T.Vector3(-0.4,0.4,-2.89);}
-       else if(fl==='equinox shadow band'){dir=new T.Vector3(-0.5,0.45,-0.7).normalize();distance=elFit(2.8);aim=new T.Vector3(-0.44,0.92,-1.86);}
+       if(fl==='serpent head, northwest base: cranium'){dir=new T.Vector3(0,0.2,-1).normalize();distance=elFit(1.0);aim=new T.Vector3(0,0.1,-2.8);}
+       else if(fl==='equinox shadow band'){dir=new T.Vector3(-0.7,0.4,-0.55).normalize();distance=elFit(2.8);aim=new T.Vector3(0,1.2,-2.0);}
        else if(fl==='lower flight, north stair'){dir=new T.Vector3(0.2,0.5,-0.85).normalize();distance=elFit(2.8);aim=new T.Vector3(0,1.0,-1.8);}
-       else if(fl==='final step capstone (the 365th step)'){dir=new T.Vector3(0.35,0.75,-0.9).normalize();distance=elFit(1.6);}
-       else if(fl==='north wall, west of doorway'){dir=new T.Vector3(0.3,0.45,-1).normalize();distance=elFit(2.3);aim=new T.Vector3(0,2.15,0);}
+       else if(fl==='final step capstone (the 365th step)'){dir=new T.Vector3(0.2,0.35,-1).normalize();distance=elFit(2.0);aim=new T.Vector3(0,1.8,-0.1);}
+       else if(fl==='north wall, west of doorway'){dir=new T.Vector3(0.2,0.15,-1).normalize();distance=elFit(1.4);aim=new T.Vector3(0,2.1,0);}
        else if(fl==='chacmool figure, torso and head'){dir=new T.Vector3(0.35,1.0,-0.8).normalize();distance=elFit(2.8);aim=new T.Vector3(0,1.45,-0.05);}
-       else if(fl==='red jaguar throne, body'){dir=new T.Vector3(0.35,1.0,0.8).normalize();distance=elFit(2.8);aim=new T.Vector3(0,1.45,0.05);}
-       else if(fl==='bone rows, south chamber back wall'){dir=new T.Vector3(0.3,1.0,-0.7).normalize();distance=elFit(2.2);aim=new T.Vector3(0,1.59,-0.2);}
+       else if(fl==='red jaguar throne, body'){dir=new T.Vector3(0.7,0.45,0.55).normalize();distance=elFit(0.7);aim=new T.Vector3(0,1.5,0.14);}
+       else if(fl==='bone rows, south chamber back wall'){dir=new T.Vector3(0.1,0.55,0.85).normalize();distance=elFit(0.8);aim=new T.Vector3(0,1.59,-0.2);}
        else if(fl==='cenote water body'){dir=new T.Vector3(0.55,0.45,1).normalize();distance=elFit(3.2);aim=new T.Vector3(0,-1.0,0);}
       }
       controls.maxDistance=Math.max(40,distance*2);
@@ -880,10 +948,19 @@ export default function BuildingScene({atlas,state,onSelect,onProgress,onError,h
    const focusPartName=s.focus?atlas.parts.find(q=>s.focus!.ids.includes(q.id))?.name.toLowerCase()??'':'';
    const burjDeckStop=pilot?.slug==='burj-khalifa'&&(s.mode??'explode')==='tour'&&(focusPartName==='at.mosphere restaurant'||focusPartName==='observation deck, level 124'||focusPartName==='at the top sky, level 148');
    const burjDeckDot=/at\.mosphere restaurant|observation deck, level 124|at the top sky, level 148|the lounge observatory|double-deck observation elevators/i;
+   // El Castillo tour: hide the current stop's own hotspot dots, so no
+   // dot covers a small subject (the serpent heads, the jaguar and the
+   // bone rows are all smaller than a dot with its ping ring). The
+   // highlight set is the stop's subject, so a dot on any highlighted
+   // part hides. The other stops' dots stay as context, and the dots
+   // return in Explode mode and at the other tour stops, and the other
+   // pilots are untouched.
+   const elTourHighlight=(s.mode??'explode')==='tour'&&pilot?.slug==='el-castillo'?new Set(s.highlight??[]):null;
    hotspotDefs.forEach((h,k)=>{
     const i=hotspotIdx[k],dot=dots[k];
     if((s.mode??'explode')==='floors'){dot.hidden=true;if(openHotspot===k)closeHotspot();return;}
     if(burjDeckStop&&burjDeckDot.test(h.part)){dot.hidden=true;if(openHotspot===k)closeHotspot();return;}
+    if(elTourHighlight&&i>=0&&elTourHighlight.has(atlas.parts[i].id)){dot.hidden=true;if(openHotspot===k)closeHotspot();return;}
     if(i<0||!ready||data[i*4+3]<.5){dot.hidden=true;if(openHotspot===k)closeHotspot();return;}
     const b0=bounds[i].min,b1=bounds[i].max;
     projected.set((b0.x+b1.x)/2+data[i*4],b1.y+data[i*4+1]+.03,(b0.z+b1.z)/2+data[i*4+2]).project(camera);
