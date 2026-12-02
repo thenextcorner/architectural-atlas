@@ -811,9 +811,10 @@ export default function BuildingScene({atlas,state,onSelect,onProgress,onError,h
       // at), which is why two rounds slid subjects behind the card.
       // The steps stop looks from the north west corner at fit 6.0,
       // so two stairways read with the whole pyramid in frame. The
-      // temple stop is the round 1 framing: 8 degrees face-on at
-      // fit 1.4, the north wall and the doorway in frame, temple
-      // clear of the card. The cenote stop is the original build
+      // temple stop is the round 1 framing pulled back: 6 degrees
+      // face-on at fit 1.7, the north wall and the doorway in frame,
+      // temple clear of the card and the stair ramps clear of the
+      // bottom corners. The cenote stop is the original build
       // framing: fit 3.2 from the south east, aim below ground at
       // y -1.0, so the cavity and the slab read with the pyramid
       // above.
@@ -821,7 +822,7 @@ export default function BuildingScene({atlas,state,onSelect,onProgress,onError,h
        const fl=focusPart.name.toLowerCase();
        const elFit=(f:number)=>Math.max(.07,f/(2*Math.tan(halfFov))*1.35);
        if(fl==='lower flight, north stair'){dir=new T.Vector3(-0.65,0.22,-0.75).normalize();distance=elFit(6.0);aim=new T.Vector3(0,0.35,0);}
-       else if(fl==='north wall, west of doorway'){dir=new T.Vector3(0.2,0.15,-1).normalize();distance=elFit(1.4);aim=new T.Vector3(0,2.1,0);}
+       else if(fl==='north wall, west of doorway'){dir=new T.Vector3(0.2,0.10,-1).normalize();distance=elFit(1.7);aim=new T.Vector3(0,2.1,0);}
        else if(fl==='cenote water body'){dir=new T.Vector3(0.55,0.45,1).normalize();distance=elFit(3.2);aim=new T.Vector3(0,-1.0,0);}
       }
       controls.maxDistance=Math.max(40,distance*2);

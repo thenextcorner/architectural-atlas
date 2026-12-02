@@ -154,14 +154,16 @@ export default function Viewer({slug}:{slug:string}){
    // flight), the capstone stop highlights the summit platform
    // whole (the capstone plus the floor plate: the platform is the
    // 365th step, not the small capstone alone), the temple stop
-   // highlights the whole summit temple
-   // (the wall is one small part of it), the Chac Mool stop
+   // highlights nothing and clears the selection (the north wall
+   // highlight read as an orange frame around the temple face, and
+   // the selection would show the same frame in teal; the temple
+   // itself is the subject and the camera frames it), the Chac Mool stop
    // highlights the figure plus its bowl, the jaguar stop highlights
    // the whole throne (body, head, legs and tail), and the cenote
    // stop highlights the water body plus the water plane. Every
    // other stop highlights its own part.
    else if(pilot.slug==='el-castillo'&&lower==='lower flight, north stair'){setTourHighlight(atlas.parts.filter(p=>/flight, north stair/i.test(p.name)).map(p=>p.id));setTourHighlightSector(null);}
-   else if(pilot.slug==='el-castillo'&&lower==='north wall, west of doorway'){setTourHighlight(atlas.parts.filter(p=>/north wall|doorway jamb|doorway lintel|doorway threshold|doorway frieze/i.test(p.name)).map(p=>p.id));setTourHighlightSector(null);}
+   else if(pilot.slug==='el-castillo'&&lower==='north wall, west of doorway'){setTourHighlight(null);setTourHighlightSector(null);setState(s=>({...s,selected:[]}));}
    else if(pilot.slug==='el-castillo'&&lower==='cenote water body'){setTourHighlight(atlas.parts.filter(p=>/cenote water/i.test(p.name)).map(p=>p.id));setTourHighlightSector(null);}
    else if(pilot.slug==='el-castillo'){setTourHighlight([part.id]);setTourHighlightSector(null);}
    else {setTourHighlight(null);setTourHighlightSector(null);}
