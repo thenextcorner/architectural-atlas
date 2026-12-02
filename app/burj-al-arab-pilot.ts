@@ -63,9 +63,9 @@ export const BURJ_AL_ARAB_LAYERS: PilotLayer[] = [
 ];
 
 /** Tour stops in narrative order: arrive by the private bridge,
- * read the island foundations, rise to Al Muntaha, out to the
- * helipad, then the steel mast. Each name matches a hotspot in
- * stories/burj-al-arab.json, so the stop text is the hotspot text.
+ * read the island foundations, out to the helipad, then the steel
+ * mast. Each name matches a hotspot in stories/burj-al-arab.json,
+ * so the stop text is the hotspot text.
  * The Al Mahara aquarium and the Royal Suite stay as hotspot dots
  * in Explode mode; they are not stops: both are small interior
  * boxes (the aquarium behind 18 cm acrylic glass inside the
@@ -83,11 +83,18 @@ export const BURJ_AL_ARAB_LAYERS: PilotLayer[] = [
  * accepted: the sail-plane foreground still fills the lower half
  * of the view at the kept upper stops (Al Muntaha, helipad, mast)
  * and the tower base sits behind the card there; Dennis chose the
- * cut over a round-2 framing fix. */
+ * cut over a round-2 framing fix.
+ * Cut 2026-12-02 (deployment 59d69e67 live check, 21:26-21:27 CET):
+ * Al Muntaha dropped after two camera attempts failed live. From
+ * the front the restaurant face sits nearly flush with the sail
+ * curve (x -0.49 against -0.50) and foreshortens into a small
+ * recessed block, and from the starboard side it still reads as
+ * a flat orange panel with no depth to convey the 27 m cantilever,
+ * the mast truss crossing in front of it. It stays as a story
+ * hotspot and hotspot dot; only the tour list changes. */
 export const BURJ_AL_ARAB_TOUR: string[] = [
   'Private bridge deck',
   'Island pile field',
-  'Al Muntaha restaurant',
   'Helipad deck',
   'Mast crown',
 ];
