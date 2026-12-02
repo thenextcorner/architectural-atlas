@@ -1,7 +1,15 @@
 {
-  "updated": "2026-12-01",
+  "updated": "2026-12-02",
   "source": "https://www.esbnyc.com/about/tower-lights/calendar",
   "schedule": {
+    "2026-12-01": {
+      "label": "Red, White, and Blue",
+      "colors": [
+        "#e63946",
+        "#f5f1e6",
+        "#2b6cff"
+      ]
+    },
     "2026-12-05": {
       "label": "Blue and White Stripes with a Flickering Candle in the Mast",
       "colors": [
