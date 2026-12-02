@@ -61,23 +61,29 @@ export const EL_CASTILLO_LAYERS: PilotLayer[] = [
   {name: 'Summit temple', label: 'SUMMIT TEMPLE', hotspotPart: 'North wall, west of doorway'},
 ];
 
-/** Tour stops in narrative order: arrive at the serpent heads at the
- * foot of the north stair, watch the equinox shadow on the
- * balustrade, climb the 91 steps to the 365th step, stand before the
- * summit temple, then go inside the buried temple to the Chac Mool
- * and the Red Jaguar Throne and the bone rows, and end below the
- * pyramid at the cenote. Each name matches a hotspot in
- * stories/el-castillo.json, so the stop text is the hotspot text.
- * The azimuth sightline stays as a hotspot dot in Explode mode; it
- * is a flat ground line, not a stop. */
+/** Tour stops, cut to the stops that read (Dec 2026). The tour was
+ * nine stops; two camera fix rounds failed the live check, and the
+ * limit is the model, not the cameras: small subjects read as red
+ * blocks under the uniform highlight. The cut keeps the four stops
+ * whose subject reads as the named thing, in narrative order: climb
+ * the 91 steps, stand before the summit temple, see the bone rows
+ * in the buried temple, end below the pyramid at the cenote.
+ * Dropped: the serpent heads (tiny red blobs, no snout, eyes or
+ * fangs in all three live checks); the equinox shadow band (the
+ * markers are rectangles while the card says seven triangles, and
+ * the band is one slab); the 365th step capstone (reads as a broad
+ * multi-tier surface, not one distinct step); the Chac Mool (a weak
+ * first-check pass, then failed twice with the identical camera, so
+ * the pass was lenient, not the camera); the Red Jaguar (reads as a
+ * generic blocky animal, not a jaguar). Each name matches a hotspot
+ * in stories/el-castillo.json, so the stop text is the hotspot
+ * text. The dropped stops stay as story hotspots and hotspot dots;
+ * only the tour list changes. The azimuth sightline stays as a
+ * hotspot dot in Explode mode; it is a flat ground line, not a
+ * stop. */
 export const EL_CASTILLO_TOUR: string[] = [
-  'Serpent head, northwest base: cranium',
-  'Equinox shadow band',
   'Lower flight, north stair',
-  'Final step capstone (the 365th step)',
   'North wall, west of doorway',
-  'Chacmool figure, torso and head',
-  'Red jaguar throne, body',
   'Bone rows, south chamber back wall',
   'Cenote water body',
 ];

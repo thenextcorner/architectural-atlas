@@ -592,25 +592,16 @@ export default function BuildingScene({atlas,state,onSelect,onProgress,onError,h
      if(pilot?.slug==='burj-khalifa'&&focusPart&&focusPart.name.toLowerCase()==='pinnacle pipe'){
       atlas.parts.forEach((p,i)=>{if(p.system==='spire')box.union(bounds[i].clone().translate(new T.Vector3(data[i*4],data[i*4+1],data[i*4+2])));});
      }
-     // El Castillo pilot: five stops frame a whole assembly, not one
-     // part. The serpent heads stop frames both heads (cranium plus
-     // jaw each): the card is about the heads in the plural, and the
-     // stair base with both balustrades is the subject. The steps
-     // stop frames the whole north stair (all three flights plus the
-     // landing apron), because the 91 steps are the stair, not one
-     // flight; the capstone stop frames the summit platform (the
-     // capstone plus the summit floor plate), because the platform
-     // is the 365th step, not the small capstone alone; the jaguar
-     // stop frames the whole throne (body, head, legs and tail);
-     // the temple stop frames the whole summit temple (the wall is
-     // one small part of it). The focus part stays the single
-     // hotspot part, so the concealment still keys off it.
+     // El Castillo pilot: two stops frame a whole assembly, not one
+     // part. The steps stop frames the whole north stair (all three
+     // flights plus the landing apron), because the 91 steps are the
+     // stair, not one flight; the temple stop frames the whole
+     // summit temple (the wall is one small part of it). The focus
+     // part stays the single hotspot part, so the concealment still
+     // keys off it.
      if(pilot?.slug==='el-castillo'&&focusPart){
       const fl=focusPart.name.toLowerCase();
-      if(fl==='serpent head, northwest base: cranium'){atlas.parts.forEach((p,i)=>{if(/serpent head, (northwest|northeast) base/i.test(p.name))box.union(bounds[i].clone().translate(new T.Vector3(data[i*4],data[i*4+1],data[i*4+2])));});}
-      else if(fl==='lower flight, north stair'){atlas.parts.forEach((p,i)=>{if(/flight, north stair/i.test(p.name)||p.name==='Landing apron, north stair')box.union(bounds[i].clone().translate(new T.Vector3(data[i*4],data[i*4+1],data[i*4+2])));});}
-      else if(fl==='final step capstone (the 365th step)'){atlas.parts.forEach((p,i)=>{if(p.name==='Final step capstone (the 365th step)'||p.name==='Summit floor plate')box.union(bounds[i].clone().translate(new T.Vector3(data[i*4],data[i*4+1],data[i*4+2])));});}
-      else if(fl==='red jaguar throne, body'){atlas.parts.forEach((p,i)=>{if(/red jaguar throne/i.test(p.name))box.union(bounds[i].clone().translate(new T.Vector3(data[i*4],data[i*4+1],data[i*4+2])));});}
+      if(fl==='lower flight, north stair'){atlas.parts.forEach((p,i)=>{if(/flight, north stair/i.test(p.name)||p.name==='Landing apron, north stair')box.union(bounds[i].clone().translate(new T.Vector3(data[i*4],data[i*4+1],data[i*4+2])));});}
       else if(fl==='north wall, west of doorway'){atlas.parts.forEach((p,i)=>{if(p.system==='summit-temple')box.union(bounds[i].clone().translate(new T.Vector3(data[i*4],data[i*4+1],data[i*4+2])));});}
      }
      if(!box.isEmpty()){
@@ -799,171 +790,38 @@ export default function BuildingScene({atlas,state,onSelect,onProgress,onError,h
        else if(fl==='at the top sky, level 148'){dir=new T.Vector3(0.4,1.3,1).normalize();distance=burjFit(2.8);aim=new T.Vector3(0,0.55,0);}
        else if(fl==='pinnacle pipe'){dir=new T.Vector3(0.3,0.45,1).normalize();distance=burjFit(2.3);aim=new T.Vector3(0,1.6,0);}
       }
-      // El Castillo pilot: per-stop framing, calibrated from the renders.
-      // North is -z: the main stair, the serpent heads, the shadow band
-      // and the temple doorway all face north, away from the default
-      // three-quarter view from the south east, so the north-face stops
-      // look from the north west. The first cameras were too low and
-      // too close (fit 1.2 at 12 degrees for the serpent heads): the
-      // ground disc and the limestone cap filled the frame and the head
-      // was a speck. The second cameras went too far the other way
-      // (40 degrees, fit 4.0): the bedrock slab, a flat blue table
-      // 4.8 m across, filled the frame face-on and the pyramid shrank
-      // to the top edge. The third cameras sat at about 25 degrees
-      // with a tighter fit, so the pyramid face fills the frame, and
-      // the foundation hides at every stop except the cenote (the scene
-      // does not occlude below-ground parts, so the bedrock slab
-      // rendered on top of the inner pyramid and the subjects). The
-      // live click test failed five of those stops: the framing was
-      // still a middle distance that showed neither the whole pyramid
-      // nor the subject, too close and too steep, cropping the pyramid
-      // and hiding subject bases behind the tour card, and the
-      // azimuth sightline sliced across every frame. Fix round: each
-      // failing stop now commits to its subject. The serpent heads
-      // stop is a close-up of the stair base from the north at about
-      // 11 degrees, both heads with the balustrades and the lower
-      // stair behind them, so the heads (which carry a snout, a brow
-      // ridge and two eyes each) read as heads. The shadow stop pulls
-      // back to fit 2.8 and looks from the west north west, so the
-      // whole north face with the summit is in frame and the band's
-      // face, which looks west, reads as a diagonal orange ribbon on
-      // the balustrade; the west serpent body hides for this stop
-      // because its tube weaves across the band, and the inner
-      // pyramid hides too because it covers the band from this angle
-      // (see elCastilloConcealedSystems). The capstone stop
-      // pulls back to fit 2.0 at about 29 degrees and frames the
-      // summit platform (highlighted whole) with the temple behind
-      // it, so the platform reads as one distinct orange step. The
-      // temple stop pulls in to fit 1.6 at about 16 degrees, so the
-      // north wall and the doorway read face-on and the temple clears
-      // the card. The jaguar stop pulls in to fit 0.7 from the south
-      // at about 51 degrees with the aim raised above the figure, so
-      // the sightline clears the wall ring and the figure reads at
-      // about 180 px wide. The bone rows stop looks from the south
-      // at about 32 degrees, so the two rows read face-on as two
-      // parallel red bars on the back wall. The azimuth sightline and
-      // the sun path arc hide during the whole tour (see
-      // elCastilloConcealedSystems), and the current stop's hotspot
-      // dots hide too, so no dot covers a small subject. The three
-      // passing stops (steps, Chac Mool, cenote) keep their cameras.
-      // Round 2, from the probe of round 1: the heads close-up at
-      // fit 0.85 was still a jumble of stair treads filling the
-      // frame, so the heads stop pulls back to fit 1.7 at about 12
-      // degrees, both heads with the stair base and the balustrades
-      // in context, and both serpent bodies hide because the green
-      // tube hangs down in front of the northwest head. The shadow
-      // band still did not read: its west face sits flush with (a
-      // hair inside) the west ramp's west face, so the ramp covers
-      // it, and the east serpent body crossed the frame, so the
-      // equinox stop now hides both west ramps and both serpent
-      // bodies and the band reads as a free orange ribbon. The
-      // capstone stop drops to about 19 degrees at fit 2.2, so the
-      // platform's edge reads as a step with the temple behind it
-      // instead of a top-down jumble. The temple stop centres the
-      // temple (aim 2.2) at fit 1.4 and about 14 degrees, so the
-      // whole temple including its base and the doorway clears the
-      // card. The jaguar stop hides the inner temple wall ring and
-      // drops to about 27 degrees from the south east, so the jaguar
-      // reads in profile (head, body, legs, tail) instead of as a
-      // red slab from above. Round 3, from the probe of round 2: the
-      // heads are only 1.75 m tall (0.14 units), so at fit 1.7 they
-      // were 70 px and did not read; the heads stop pulls in to fit
-      // 1.0 at about 11 degrees, both heads about 100 px with the
-      // stair base and the balustrades in context. The shadow band
-      // still did not read even with the ramps and the serpent bodies
-      // hidden; the diagnostic (systems back on one at a time) proved
-      // the inner pyramid covers it from the west north west, so the
-      // equinox stop now hides the inner-substructure system as well
-      // and pulls in to fit 2.8 so the seven triangles are bigger.
-      // The capstone stop centres the platform (aim 2.2) at fit 2.4,
-      // so the whole platform clears the card. The temple stop pulls
-      // back to fit 1.8 and centres the temple (aim 2.22), so the
-      // whole temple including its base and the doorway clears the
-      // card. Round 4, from the probe of round 3: raising the aim
-      // moves the subject DOWN in the frame (the aim is the point the
-      // camera looks at, so a point below a higher aim sits lower),
-      // which is why the heads at aim 0.35 and the platform at aim
-      // 2.2 both slid behind the card. The heads stop drops the aim
-      // to 0.1, so the heads (centre 0.25) sit above the card; the
-      // capstone stop drops the aim to 1.8 at fit 2.0, so the platform
-      // sits above the card with the temple behind it. The temple
-      // stop drops to about 8 degrees at fit 1.4, so the north wall
-      // reads face-on and the doorway opening reads as a rectangle
-      // instead of a foreshortened slot. Round 5: at 1280x800 the
-      // card starts higher in the frame, so the heads (stop 1) and
-      // the jaguar (stop 7) sat on the card's top edge there while
-      // reading fine at 1919. Both aims drop a touch (heads 0.1 to
-      // 0.0, jaguar 1.5 to 1.44), which lifts the subjects clear of
-      // the card at 1280 without moving them out of place at 1919.
-      // Round 6, wide framing: the live re-test failed the round 1
-      // close-ups (the heads were red blobs with no features, the
-      // band was rectangles, the capstone a top-down jumble, the
-      // Chac Mool a tiny block) and the probe had passed them all,
-      // because the probe judges a highlight present as the subject
-      // reading. The probe is not trusted for pass or fail on this
-      // building, only for gross errors. The exterior stops now frame
-      // the whole pyramid (fit 6.0, the width of the 6.44 wide base
-      // from the north needs it at both widths: at fit 3.5 the near
-      // apron corners fall outside the 26 degree horizontal half
-      // field at 1280) at a low 12 to 15 degree elevation, with the
-      // aim dropped below the pyramid centre (y 0.5 to 0.7) so the
-      // whole stack sits above the tour card: the focus band centres
-      // the aim at y 459 at 1919 and 360 at 1280, while the live card
-      // top sits near 663 at 1919 and 465 at 1280, so a subject
-      // centred on the aim has only about 190 px of clearance below
-      // it at 1919 and 100 px at 1280. The band stop looks from the
-      // west north west, more westerly than round 1, so the band's
-      // west face reads nearer face-on and the seven-triangle zigzag
-      // reads instead of rectangles; the band is one slab, there are
-      // no separate triangle parts. The steps stop looks from the
-      // north west corner so two stairways read. The capstone stop
-      // frames the summit assembly at fit 2.0 from 12 degrees, the
-      // platform a wide orange step with the temple behind it. The
-      // temple stop pulls back to fit 1.7 at 8 degrees. The Chac Mool
-      // stop is a new close interior shot: the wall ring hides too
-      // (see elCastilloConcealedParts), the camera sits at eye level
-      // from the north east at fit 0.55, the figure about 120 px, the
-      // sightline clearing the inner step rings (the top ring is
-      // 1.36, the sightline stays above 1.48). The jaguar widens to
-      // fit 0.9 with the aim dropped to 1.35, so the whole animal
-      // clears the tall jaguar card (402 chars) at 1280. The bone
-      // rows widen to fit 1.0. The cenote widens to fit 5.5 from the
-      // south east at 15 degrees, pyramid above and cavity below.
-      // Round 6b: the probe renders (looked at directly, not the
-      // probe's verdicts) showed three of the round 6 shots still
-      // failing. The band read as rectangles because the WNW angle
-      // foreshortens its teeth, so it goes near due west, face-on,
-      // fit 4.2. The capstone read as a tall orange block from 12
-      // degrees, so it goes to 33 degrees down at fit 2.6, the Burj
-      // deck solution for a thin plate. The Chac Mool eye-level shot
-      // filled the frame with the brown inner pyramid and the tunnel
-      // shaft, so it goes back to a 42 degree top-down view into the
-      // open room at fit 1.8, figure about 60 px, tunnel shaft
-      // hidden. The bone rows were small in a frame of peach pyramid
-      // slopes, so the camera drops to 20 degrees at fit 0.65 with
-      // the wall ring hidden, rows about 330 px wide. Round 6c: the
-      // capstone summit still sat low in the frame with the platform
-      // at the card edge, so the aim drops to the upper terraces
-      // (y 1.3) and the platform and temple sit in the upper middle,
-      // clear of the card. The Chac Mool figure was still a small red
-      // block at fit 1.8, so it goes to fit 1.2, figure about 90 px.
-      // Round 6d: the 1280 probe showed the wide exterior stops
-      // sitting low, the stair base and the cenote cavity at the card
-      // edge, so the aims lift 0.25 and the wide fits go 5.5 to 6.0
-      // (6.2 for the cenote), giving the base and the cavity room
-      // above the card at both widths.
+      // El Castillo pilot: per-stop framing for the cut 4-stop tour
+      // (Dec 2026). The tour was nine stops; two camera fix rounds
+      // failed the live check, so the stops whose subjects did not
+      // read were cut and only these four remain. North is -z: the
+      // main stair and the temple doorway face north, away from the
+      // default three-quarter view from the south east, so the
+      // north-face stops look from the north west. The foundation
+      // hides at every stop except the cenote (the scene does not
+      // occlude below-ground parts, so the bedrock slab rendered on
+      // top of the inner pyramid and the subjects), and the
+      // astronomy-and-orientation system hides during the whole tour
+      // (the azimuth sightline sliced across every frame). The
+      // removed framings are in git history (commits 569be55,
+      // f907184, 4d3539c). Raising the camera aim moves the subject
+      // DOWN in the frame (the aim is the point the camera looks
+      // at), which is why two rounds slid subjects behind the card.
+      // The steps stop looks from the north west corner at fit 6.0,
+      // so two stairways read with the whole pyramid in frame. The
+      // temple stop is the round 1 framing: 8 degrees face-on at
+      // fit 1.4, the north wall and the doorway in frame, temple
+      // clear of the card. The bone rows stop looks from the south
+      // at 20 degrees, fit 0.65, wall ring hidden, rows face-on.
+      // The cenote stop is the original build framing: fit 3.2
+      // from the south east, aim below ground at y -1.0, so the
+      // cavity and the slab read with the pyramid above.
       if(pilot?.slug==='el-castillo'&&focusPart){
        const fl=focusPart.name.toLowerCase();
        const elFit=(f:number)=>Math.max(.07,f/(2*Math.tan(halfFov))*1.35);
-       if(fl==='serpent head, northwest base: cranium'){dir=new T.Vector3(0.12,0.25,-0.98).normalize();distance=elFit(6.0);aim=new T.Vector3(0,0.25,0);}
-       else if(fl==='equinox shadow band'){dir=new T.Vector3(-0.95,0.2,-0.25).normalize();distance=elFit(4.2);aim=new T.Vector3(-0.3,1.15,-1.5);}
-       else if(fl==='lower flight, north stair'){dir=new T.Vector3(-0.65,0.22,-0.75).normalize();distance=elFit(6.0);aim=new T.Vector3(0,0.35,0);}
-       else if(fl==='final step capstone (the 365th step)'){dir=new T.Vector3(0.15,0.65,-1).normalize();distance=elFit(2.6);aim=new T.Vector3(0,1.3,0);}
-       else if(fl==='north wall, west of doorway'){dir=new T.Vector3(0.2,0.14,-1).normalize();distance=elFit(1.7);aim=new T.Vector3(0,2.02,0);}
-       else if(fl==='chacmool figure, torso and head'){dir=new T.Vector3(0.5,0.75,-0.65).normalize();distance=elFit(1.2);aim=new T.Vector3(0.02,1.47,-0.09);}
-       else if(fl==='red jaguar throne, body'){dir=new T.Vector3(0.7,0.45,0.55).normalize();distance=elFit(0.9);aim=new T.Vector3(0,1.35,0.14);}
+       if(fl==='lower flight, north stair'){dir=new T.Vector3(-0.65,0.22,-0.75).normalize();distance=elFit(6.0);aim=new T.Vector3(0,0.35,0);}
+       else if(fl==='north wall, west of doorway'){dir=new T.Vector3(0.2,0.15,-1).normalize();distance=elFit(1.4);aim=new T.Vector3(0,2.1,0);}
        else if(fl==='bone rows, south chamber back wall'){dir=new T.Vector3(0.12,0.35,0.92).normalize();distance=elFit(0.65);aim=new T.Vector3(0,1.55,-0.2);}
-       else if(fl==='cenote water body'){dir=new T.Vector3(0.55,0.3,1).normalize();distance=elFit(6.2);aim=new T.Vector3(0,0.05,0);}
+       else if(fl==='cenote water body'){dir=new T.Vector3(0.55,0.45,1).normalize();distance=elFit(3.2);aim=new T.Vector3(0,-1.0,0);}
       }
       controls.maxDistance=Math.max(40,distance*2);
       controls.target.copy(aim);

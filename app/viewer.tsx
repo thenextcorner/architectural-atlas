@@ -160,12 +160,8 @@ export default function Viewer({slug}:{slug:string}){
    // the whole throne (body, head, legs and tail), and the cenote
    // stop highlights the water body plus the water plane. Every
    // other stop highlights its own part.
-   else if(pilot.slug==='el-castillo'&&lower==='serpent head, northwest base: cranium'){setTourHighlight(atlas.parts.filter(p=>/serpent head, (northwest|northeast) base/i.test(p.name)).map(p=>p.id));setTourHighlightSector(null);}
    else if(pilot.slug==='el-castillo'&&lower==='lower flight, north stair'){setTourHighlight(atlas.parts.filter(p=>/flight, north stair/i.test(p.name)).map(p=>p.id));setTourHighlightSector(null);}
-   else if(pilot.slug==='el-castillo'&&lower==='final step capstone (the 365th step)'){setTourHighlight(atlas.parts.filter(p=>/final step capstone|summit floor plate/i.test(p.name)).map(p=>p.id));setTourHighlightSector(null);}
    else if(pilot.slug==='el-castillo'&&lower==='north wall, west of doorway'){setTourHighlight(atlas.parts.filter(p=>/north wall|doorway jamb|doorway lintel|doorway threshold|doorway frieze/i.test(p.name)).map(p=>p.id));setTourHighlightSector(null);}
-   else if(pilot.slug==='el-castillo'&&lower==='chacmool figure, torso and head'){setTourHighlight(atlas.parts.filter(p=>/chacmool/i.test(p.name)).map(p=>p.id));setTourHighlightSector(null);}
-   else if(pilot.slug==='el-castillo'&&lower==='red jaguar throne, body'){setTourHighlight(atlas.parts.filter(p=>/red jaguar throne/i.test(p.name)).map(p=>p.id));setTourHighlightSector(null);}
    else if(pilot.slug==='el-castillo'&&lower==='cenote water body'){setTourHighlight(atlas.parts.filter(p=>/cenote water/i.test(p.name)).map(p=>p.id));setTourHighlightSector(null);}
    else if(pilot.slug==='el-castillo'){setTourHighlight([part.id]);setTourHighlightSector(null);}
    else {setTourHighlight(null);setTourHighlightSector(null);}
