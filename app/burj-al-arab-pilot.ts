@@ -63,25 +63,30 @@ export const BURJ_AL_ARAB_LAYERS: PilotLayer[] = [
 ];
 
 /** Tour stops in narrative order: arrive by the private bridge,
- * read the island foundations, face the dhow sail, stand in the
- * atrium, read the biggest truss of the exoskeleton, rise to Al
- * Muntaha, out to the helipad, then the steel mast. Each name
- * matches a hotspot in stories/burj-al-arab.json, so the stop text
- * is the hotspot text. The Al Mahara aquarium and the Royal Suite
- * stay as hotspot dots in Explode mode; they are not stops: both
- * are small interior boxes (the aquarium behind 18 cm acrylic
- * glass inside the ground floor, the suite inside the spine) that
- * would read as red blocks under the uniform highlight, the El
- * Castillo lesson. The atrium, truss and Al Muntaha stops are
- * provisional in the same sense: if a stop's subject does not read
- * in the probe renders, it is cut from the tour and kept as a
- * hotspot, not forced. */
+ * read the island foundations, rise to Al Muntaha, out to the
+ * helipad, then the steel mast. Each name matches a hotspot in
+ * stories/burj-al-arab.json, so the stop text is the hotspot text.
+ * The Al Mahara aquarium and the Royal Suite stay as hotspot dots
+ * in Explode mode; they are not stops: both are small interior
+ * boxes (the aquarium behind 18 cm acrylic glass inside the
+ * ground floor, the suite inside the spine) that would read as red
+ * blocks under the uniform highlight, the El Castillo lesson.
+ * Cut 2026-12-02 (deployment d9a10f94 live check, 19:10-19:12 CET):
+ * the tour was 8 stops and 5 passed live. Dropped: the dhow sail
+ * (orange read after the fix round, but the pale sail plane still
+ * filled the lower half of the view and the tower base sat at or
+ * behind the card); the atrium (core beige, only thin orange edge
+ * struts, sail plane 55 percent of the view, base completely
+ * hidden); the biggest truss (a single thin orange bar, not a full
+ * truss lattice, framing failed). The dropped stops stay as story
+ * hotspots and hotspot dots; only the tour list changes. Known and
+ * accepted: the sail-plane foreground still fills the lower half
+ * of the view at the kept upper stops (Al Muntaha, helipad, mast)
+ * and the tower base sits behind the card there; Dennis chose the
+ * cut over a round-2 framing fix. */
 export const BURJ_AL_ARAB_TOUR: string[] = [
   'Private bridge deck',
   'Island pile field',
-  'Sail fabric panel 01',
-  'Atrium floor',
-  'Biggest truss',
   'Al Muntaha restaurant',
   'Helipad deck',
   'Mast crown',
