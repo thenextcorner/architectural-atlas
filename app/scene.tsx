@@ -863,12 +863,22 @@ export default function BuildingScene({atlas,state,onSelect,onProgress,onError,h
       // lower half (y 0.55), so the columns and galleries read with
       // the void's top clear of the card. The truss stop looks from
       // the front-port diagonal at fit 2.8, so the tall diagonal frame
-      // reads with the starboard wing behind it. The Al Muntaha and
-      // helipad stops are mid fits (1.2) from the front-above, not
-      // the close fits (0.5 and 0.8) that put the camera inside the
-      // structure envelope with the mast legs crossing the frame: the
-      // cantilevered rooms read as plates against the sail face with
-      // the mast behind them. The mast stop pulls back to fit 3.5
+      // reads with the starboard wing behind it. The Al Muntaha
+      // stop looks from the starboard side (fit 2.0, aim y 1.45), not
+      // the front-above fit 1.2 it shared with the helipad: the
+      // restaurant's front face (x -0.49) is nearly flush with the
+      // sail's outermost curve (x -0.50), so from the front the
+      // 27 m cantilever foreshortens into a small block that reads
+      // as recessed behind the tower columns and the helipad truss,
+      // and the top of the building crops out of frame. From the
+      // side the 0.16-unit projection reads as a horizontal orange
+      // bar jutting from the tower face, the Skyview Bar at its
+      // inner end and the mast leg rising behind it, with the mast
+      // tip in frame. The helipad stop stays at the mid fit (1.2)
+      // from the front-above, not the close fit (0.8) that put the
+      // camera inside the structure envelope with the mast legs
+      // crossing the frame: the close shot suits the pad, which is
+      // the subject there. The mast stop pulls back to fit 3.5
       // with the aim at the crown (y 1.4), so the mast fills the
       // middle with the crown and the upper building below it for
       // context and the base clear of the card. Raising the aim moves
@@ -907,7 +917,7 @@ export default function BuildingScene({atlas,state,onSelect,onProgress,onError,h
        else if(fl==='sail fabric panel 01'){dir=new T.Vector3(-1,0.2,0).normalize();distance=baFit(4.0);aim=new T.Vector3(0,0.75,0);}
        else if(fl==='atrium floor'){dir=new T.Vector3(-1,0.25,0).normalize();distance=baFit(3.0);aim=new T.Vector3(0,0.7,0);}
        else if(fl==='biggest truss'){dir=new T.Vector3(-0.5,0.25,-1).normalize();distance=baFit(3.2);aim=new T.Vector3(0,0.55,0);}
-       else if(fl==='al muntaha restaurant'){dir=new T.Vector3(-1,0.25,0.3).normalize();distance=baFit(1.2);aim=new T.Vector3(-0.41,1.5,0);}
+       else if(fl==='al muntaha restaurant'){dir=new T.Vector3(-0.3,0.2,1).normalize();distance=baFit(2.0);aim=new T.Vector3(-0.41,1.45,0);}
        else if(fl==='helipad deck'){dir=new T.Vector3(-1,0.3,0.35).normalize();distance=baFit(1.2);aim=new T.Vector3(-0.46,1.57,0);}
        else if(fl==='mast crown'){dir=new T.Vector3(-1,0.2,0.3).normalize();distance=baFit(3.5);aim=new T.Vector3(0,1.4,0);}
       }
