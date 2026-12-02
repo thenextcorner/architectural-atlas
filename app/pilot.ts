@@ -3,10 +3,11 @@ import {COLOSSEUM_LAYERS, COLOSSEUM_TOUR, colosseumLayer, FLOOR_GAP} from './col
 import {EMPIRE_STATE_LAYERS, EMPIRE_STATE_TOUR, empireStateLayer, EMPIRE_STATE_FLOOR_GAP, EMPIRE_STATE_LAYER_TOPS, empireStateConcealedSystems, empireStateConcealedParts} from './empire-state-pilot';
 import {BURJ_KHALIFA_LAYERS, BURJ_KHALIFA_TOUR, burjKhalifaLayer, BURJ_KHALIFA_FLOOR_GAP, BURJ_KHALIFA_LAYER_TOPS, burjKhalifaConcealedSystems, burjKhalifaConcealedParts, burjKhalifaGhostedParts} from './burj-khalifa-pilot';
 import {EL_CASTILLO_LAYERS, EL_CASTILLO_TOUR, elCastilloLayer, EL_CASTILLO_FLOOR_GAP, EL_CASTILLO_LAYER_TOPS, elCastilloConcealedSystems, elCastilloConcealedParts, elCastilloGhostedParts, elCastilloFloorsHiddenParts} from './el-castillo-pilot';
+import {BURJ_AL_ARAB_LAYERS, BURJ_AL_ARAB_TOUR, burjAlArabLayer, BURJ_AL_ARAB_FLOOR_GAP, BURJ_AL_ARAB_LAYER_TOPS, burjAlArabConcealedSystems, burjAlArabConcealedParts, burjAlArabGhostedParts, burjAlArabFloorsHiddenParts} from './burj-al-arab-pilot';
 
 /** A building with Floors and Tour modes. The Colosseum was the first
  * pilot; the Empire State Building is the second; the Burj Khalifa is
- * the third; El Castillo is the fourth. Every other building has no pilot and keeps Explode only. */
+ * the third; El Castillo is the fourth; Burj Al Arab is the fifth. Every other building has no pilot and keeps Explode only. */
 export interface PilotLayer {
   name: string;
   label: string;
@@ -136,11 +137,29 @@ const EL_CASTILLO_PILOT: Pilot = {
   layerTops: EL_CASTILLO_LAYER_TOPS,
 };
 
+const BURJ_AL_ARAB_PILOT: Pilot = {
+  slug: 'burj-al-arab',
+  layers: BURJ_AL_ARAB_LAYERS,
+  tour: BURJ_AL_ARAB_TOUR,
+  floorGap: BURJ_AL_ARAB_FLOOR_GAP,
+  layerOf: burjAlArabLayer,
+  floorsHiddenSystems: [],
+  floorsHiddenParts: burjAlArabFloorsHiddenParts(),
+  concealedSystems: burjAlArabConcealedSystems,
+  concealedParts: burjAlArabConcealedParts,
+  ghostedParts: burjAlArabGhostedParts,
+  layerTops: BURJ_AL_ARAB_LAYER_TOPS,
+  floorsAim: {base: 0.28, slope: 0.7},
+  floorsReservedH: 320,
+  floorsExtent: (a) => Math.sqrt(Math.max(0, Math.min(1, a))),
+};
+
 const PILOTS: Record<string, Pilot> = {
   colosseum: COLOSSEUM_PILOT,
   'empire-state': EMPIRE_STATE_PILOT,
   'burj-khalifa': BURJ_KHALIFA_PILOT,
   'el-castillo': EL_CASTILLO_PILOT,
+  'burj-al-arab': BURJ_AL_ARAB_PILOT,
 };
 
 export function getPilot(slug: string): Pilot | null {

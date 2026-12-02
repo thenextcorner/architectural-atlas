@@ -604,6 +604,21 @@ export default function BuildingScene({atlas,state,onSelect,onProgress,onError,h
       if(fl==='lower flight, north stair'){atlas.parts.forEach((p,i)=>{if(/flight, north stair/i.test(p.name)||p.name==='Landing apron, north stair')box.union(bounds[i].clone().translate(new T.Vector3(data[i*4],data[i*4+1],data[i*4+2])));});}
       else if(fl==='north wall, west of doorway'){atlas.parts.forEach((p,i)=>{if(p.system==='summit-temple')box.union(bounds[i].clone().translate(new T.Vector3(data[i*4],data[i*4+1],data[i*4+2])));});}
      }
+     // Burj Al Arab pilot: three stops frame a whole assembly, not
+     // one part. The sail stop frames all twelve fabric panels (the
+     // sail is the twelve panels, not one panel); the mast stop
+     // frames the whole mast system (the crown is one small part of
+     // it); the atrium stop frames the whole atrium system (the
+     // floor is a flat plate at the bottom of a 180 m void, and the
+     // subject is the void with its columns and galleries). The
+     // focus part stays the single hotspot part, so the concealment
+     // still keys off it.
+     if(pilot?.slug==='burj-al-arab'&&focusPart){
+      const fl=focusPart.name.toLowerCase();
+      if(fl==='sail fabric panel 01'){atlas.parts.forEach((p,i)=>{if(/sail fabric panel/i.test(p.name))box.union(bounds[i].clone().translate(new T.Vector3(data[i*4],data[i*4+1],data[i*4+2])));});}
+      else if(fl==='mast crown'){atlas.parts.forEach((p,i)=>{if(p.system==='mast')box.union(bounds[i].clone().translate(new T.Vector3(data[i*4],data[i*4+1],data[i*4+2])));});}
+      else if(fl==='atrium floor'){atlas.parts.forEach((p,i)=>{if(p.system==='atrium')box.union(bounds[i].clone().translate(new T.Vector3(data[i*4],data[i*4+1],data[i*4+2])));});}
+     }
      if(!box.isEmpty()){
       const center=box.getCenter(new T.Vector3()),size=box.getSize(new T.Vector3());
       const halfFov=T.MathUtils.degToRad(camera.fov/2);
@@ -825,6 +840,52 @@ export default function BuildingScene({atlas,state,onSelect,onProgress,onError,h
        else if(fl==='north wall, west of doorway'){dir=new T.Vector3(0.2,0.10,-1).normalize();distance=elFit(1.7);aim=new T.Vector3(0,2.1,0);}
        else if(fl==='cenote water body'){dir=new T.Vector3(0.55,0.45,1).normalize();distance=elFit(3.2);aim=new T.Vector3(0,-1.0,0);}
       }
+      // Burj Al Arab pilot: per-stop framing, calibrated from the renders.
+      // The sail front faces -x and the spine and entrance face +x, so
+      // the sail, atrium, truss, Al Muntaha and helipad stops look from
+      // the front (-x) and the bridge and foundations stops look from
+      // the south (+z). The mast V opens in z, so its plane faces the
+      // front too. The Gulf water is hidden at the two low stops (the
+      // bridge and the foundations): the water plane is 6.7 units wide
+      // against the island's 1.4, so from a low camera it fills the
+      // frame as a huge blue disc, and at the foundations stop it
+      // occludes the piles below it. The bridge stop looks from the
+      // south-east, elevated (fit 3.2), so the thin deck reads as a
+      // surface with the island and the lower building behind it, not
+      // as an edge-on line. The foundations stop looks from the south,
+      // slightly down (fit 1.8, aim below ground at y -0.12), so the
+      // pile block sits at the viewport centre with the podium above
+      // it. The sail stop pulls back to a full-sail fit (3.0), not the
+      // whole-building fit (5.0) that left the sail a small sliver in
+      // a sea of water: the sail is the subject, the mast tip stays in
+      // the header gap and the base clears the card. The atrium stop
+      // looks from the front at fit 2.5 with the aim at the void's
+      // lower half (y 0.55), so the columns and galleries read with
+      // the void's top clear of the card. The truss stop looks from
+      // the front-port diagonal at fit 2.8, so the tall diagonal frame
+      // reads with the starboard wing behind it. The Al Muntaha and
+      // helipad stops are mid fits (1.2) from the front-above, not
+      // the close fits (0.5 and 0.8) that put the camera inside the
+      // structure envelope with the mast legs crossing the frame: the
+      // cantilevered rooms read as plates against the sail face with
+      // the mast behind them. The mast stop pulls back to fit 3.5
+      // with the aim at the crown (y 1.4), so the mast fills the
+      // middle with the crown and the upper building below it for
+      // context and the base clear of the card. Raising the aim moves
+      // the subject DOWN in the frame (the aim is the point the
+      // camera looks at).
+      if(pilot?.slug==='burj-al-arab'&&focusPart){
+       const fl=focusPart.name.toLowerCase();
+       const baFit=(f:number)=>Math.max(.07,f/(2*Math.tan(halfFov))*1.35);
+       if(fl==='private bridge deck'){dir=new T.Vector3(0.4,0.35,1).normalize();distance=baFit(3.2);aim=new T.Vector3(0.7,0.1,0);}
+       else if(fl==='island pile field'){dir=new T.Vector3(0.3,0.25,1).normalize();distance=baFit(1.8);aim=new T.Vector3(0,-0.12,0);}
+       else if(fl==='sail fabric panel 01'){dir=new T.Vector3(-1,0.18,0.25).normalize();distance=baFit(3.0);aim=new T.Vector3(0,0.75,0);}
+       else if(fl==='atrium floor'){dir=new T.Vector3(-1,0.25,0.15).normalize();distance=baFit(2.5);aim=new T.Vector3(0,0.55,0);}
+       else if(fl==='biggest truss'){dir=new T.Vector3(-1,0.2,-0.5).normalize();distance=baFit(2.8);aim=new T.Vector3(0,0.7,0);}
+       else if(fl==='al muntaha restaurant'){dir=new T.Vector3(-1,0.25,0.3).normalize();distance=baFit(1.2);aim=new T.Vector3(-0.41,1.5,0);}
+       else if(fl==='helipad deck'){dir=new T.Vector3(-1,0.3,0.35).normalize();distance=baFit(1.2);aim=new T.Vector3(-0.46,1.57,0);}
+       else if(fl==='mast crown'){dir=new T.Vector3(-1,0.2,0.3).normalize();distance=baFit(3.5);aim=new T.Vector3(0,1.4,0);}
+      }
       controls.maxDistance=Math.max(40,distance*2);
       controls.target.copy(aim);
       camera.position.copy(aim).addScaledVector(dir,distance);
@@ -870,14 +931,15 @@ export default function BuildingScene({atlas,state,onSelect,onProgress,onError,h
    const focusPartName=s.focus?atlas.parts.find(q=>s.focus!.ids.includes(q.id))?.name.toLowerCase()??'':'';
    const burjDeckStop=pilot?.slug==='burj-khalifa'&&(s.mode??'explode')==='tour'&&(focusPartName==='at.mosphere restaurant'||focusPartName==='observation deck, level 124'||focusPartName==='at the top sky, level 148');
    const burjDeckDot=/at\.mosphere restaurant|observation deck, level 124|at the top sky, level 148|the lounge observatory|double-deck observation elevators/i;
-   // El Castillo tour: hide the current stop's own hotspot dots, so no
-   // dot covers a small subject (the serpent heads, the jaguar and the
-   // bone rows are all smaller than a dot with its ping ring). The
-   // highlight set is the stop's subject, so a dot on any highlighted
-   // part hides. The other stops' dots stay as context, and the dots
-   // return in Explode mode and at the other tour stops, and the other
-   // pilots are untouched.
-   const elTourHighlight=(s.mode??'explode')==='tour'&&pilot?.slug==='el-castillo'?new Set(s.highlight??[]):null;
+   // El Castillo and Burj Al Arab tours: hide the current stop's own
+   // hotspot dots, so no dot covers a small subject (the serpent
+   // heads, the jaguar and the bone rows are all smaller than a dot
+   // with its ping ring; the Burj Al Arab mast crown and helipad deck
+   // are the same size). The highlight set is the stop's subject, so
+   // a dot on any highlighted part hides. The other stops' dots stay
+   // as context, and the dots return in Explode mode and at the other
+   // tour stops, and the other pilots are untouched.
+   const elTourHighlight=(s.mode??'explode')==='tour'&&(pilot?.slug==='el-castillo'||pilot?.slug==='burj-al-arab')?new Set(s.highlight??[]):null;
    hotspotDefs.forEach((h,k)=>{
     const i=hotspotIdx[k],dot=dots[k];
     if((s.mode??'explode')==='floors'){dot.hidden=true;if(openHotspot===k)closeHotspot();return;}

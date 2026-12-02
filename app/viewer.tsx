@@ -166,6 +166,25 @@ export default function Viewer({slug}:{slug:string}){
    else if(pilot.slug==='el-castillo'&&lower==='north wall, west of doorway'){setTourHighlight(null);setTourHighlightSector(null);setState(s=>({...s,selected:[]}));}
    else if(pilot.slug==='el-castillo'&&lower==='cenote water body'){setTourHighlight(atlas.parts.filter(p=>/cenote water/i.test(p.name)).map(p=>p.id));setTourHighlightSector(null);}
    else if(pilot.slug==='el-castillo'){setTourHighlight([part.id]);setTourHighlightSector(null);}
+   // Burj Al Arab pilot: the sail stop highlights all twelve fabric
+   // panels (the sail is the twelve panels, not one panel), the mast
+   // stop highlights the whole mast system (the crown is one small
+   // part of it), the atrium stop highlights the six inclined marble
+   // columns (the floor is a flat plate at the bottom of a 180 m void;
+   // the columns are the visible subject), the Al Muntaha stop
+   // highlights the restaurant plus its cantilever truss (the truss
+   // is what holds the room 27 m out from the structure), and the
+   // helipad stop highlights the deck plus its truss and safety rim.
+   // A whole-system highlight can read as a red block (the El
+   // Castillo temple lesson), so the sail and mast widenings stay
+   // inside their own systems and the atrium widening stays inside
+   // the columns. Every other stop highlights its own part.
+   else if(pilot.slug==='burj-al-arab'&&lower==='sail fabric panel 01'){setTourHighlight(atlas.parts.filter(p=>/sail fabric panel/i.test(p.name)).map(p=>p.id));setTourHighlightSector(null);}
+   else if(pilot.slug==='burj-al-arab'&&lower==='mast crown'){setTourHighlight(atlas.parts.filter(p=>p.system==='mast').map(p=>p.id));setTourHighlightSector(null);}
+   else if(pilot.slug==='burj-al-arab'&&lower==='atrium floor'){setTourHighlight(atlas.parts.filter(p=>/atrium marble column/i.test(p.name)).map(p=>p.id));setTourHighlightSector(null);}
+   else if(pilot.slug==='burj-al-arab'&&lower==='al muntaha restaurant'){setTourHighlight(atlas.parts.filter(p=>/al muntaha/i.test(p.name)).map(p=>p.id));setTourHighlightSector(null);}
+   else if(pilot.slug==='burj-al-arab'&&lower==='helipad deck'){setTourHighlight(atlas.parts.filter(p=>/helipad (deck|cantilever truss|safety rim)/i.test(p.name)).map(p=>p.id));setTourHighlightSector(null);}
+   else if(pilot.slug==='burj-al-arab'){setTourHighlight([part.id]);setTourHighlightSector(null);}
    else {setTourHighlight(null);setTourHighlightSector(null);}
   }
   else{setFocus(null);setTourHighlight(null);setTourHighlightSector(null);setState(s=>({...s,selected:[],isolate:false}));}
