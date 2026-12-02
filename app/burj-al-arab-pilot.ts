@@ -114,7 +114,14 @@ export function burjAlArabLayer(p: Part): number {
   if (p.system === 'podium') return 1;
   const cy = (p.bounds[0][1] + p.bounds[1][1]) / 2;
   if (cy < 0.19) return 1;
-  if (cy < 0.55) return 2;
+  // The Lower/Mid boundary is 0.56, not 0.55: the Simple variant's
+  // marble pillars sit at centre height 0.551, and at 0.55 they fell
+  // into the Mid layer, leaving the Lower suites layer with no part
+  // at all in Simple, so its in-canvas label never rendered (the
+  // label hides when no part in the layer is visible). No Detailed
+  // part has a centre in 0.55 to 0.56 (the Detailed columns sit at
+  // 0.595), so the Detailed layers are unchanged.
+  if (cy < 0.56) return 2;
   if (cy < 0.98) return 3;
   if (cy < 1.42) return 4;
   return 5;
@@ -122,21 +129,35 @@ export function burjAlArabLayer(p: Part): number {
 
 /** Systems hidden for a tour stop, so an interior subject reads.
  * Only the sail ever hides as a system. The atrium stop hides
- * the facade: the sail is the front wall of the atrium void, so
- * no camera outside the building can see into the void while it
- * stands, and the wings stay as the void's side walls with the
- * spine as its back wall. The truss stop hides the facade too:
+ * the facade and the suites: the sail is the front wall of the
+ * atrium void, and the suite wings are its side walls, but the
+ * wings' front faces (x -0.37) stand in front of the columns
+ * (x -0.218 to 0.173) and the columns' z range overlaps the
+ * wings', so from any front camera the wings occlude the
+ * columns entirely (a grey-ramp render at the atrium stop
+ * showed no column part as the front surface, only suites and
+ * spine). The wings must go for the columns to read; the spine
+ * stays as the back wall. The truss stop hides the facade too:
  * the truss is a tall frame inside the port wing, and the sail
- * is the first thing between it and any front camera. The shell
- * otherwise stays solid at every stop: hiding whole systems is
- * what broke the Burj Khalifa deck stops, and no stop here needs
- * a band of the building removed. The mast, helipad, Al Muntaha,
- * bridge and foundations stops hide no system: their subjects
- * stand outside the shell or below it. */
+ * is the first thing between it and any front camera. The sail
+ * stop hides the suites: the suite wings' flat front faces sit
+ * just behind the curved sail, and from a tour camera they win
+ * the visible surface across the centre and lower tower even
+ * though the sail panels are geometrically in front (a live
+ * grey-ramp render showed the tower face as suites and spine,
+ * not facade, and the highlight texture held the full facade
+ * system). With the wings gone the sail is the front surface
+ * and reads orange. The shell otherwise stays solid at every
+ * stop: hiding whole systems is what broke the Burj Khalifa deck
+ * stops, and no stop here needs a band of the building removed.
+ * The mast, helipad, Al Muntaha, bridge and foundations stops
+ * hide no system: their subjects stand outside the shell or
+ * below it. */
 export function burjAlArabConcealedSystems(stopPart: string): string[] {
   const lower = stopPart.toLowerCase();
-  if (lower === 'atrium floor') return ['facade'];
+  if (lower === 'atrium floor') return ['facade', 'suites'];
   if (lower === 'biggest truss') return ['facade'];
+  if (lower === 'sail fabric panel 01') return ['suites'];
   return [];
 }
 

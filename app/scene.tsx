@@ -874,14 +874,39 @@ export default function BuildingScene({atlas,state,onSelect,onProgress,onError,h
       // context and the base clear of the card. Raising the aim moves
       // the subject DOWN in the frame (the aim is the point the
       // camera looks at).
+      // Fix round (Dec 2026): the sail, atrium and truss stops failed
+      // the live check on highlight AND framing. The highlight
+      // failures are occlusion, not data: the sail panels sit nearly
+      // coplanar with the inner skin (double skin, 50 cm apart), so
+      // the un-highlighted inner skin wins the depth test and hides
+      // the panels; the atrium columns sit behind the suite wings
+      // from any front camera, because the wings' front faces stand
+      // in front of the columns and the columns' z range overlaps
+      // the wings'; the truss sits behind the spine from the old
+      // front-port diagonal. The cameras move so each subject
+      // reads, and the atrium stop also hides the suites so the
+      // columns are the front surface of the void. The sail stop
+      // pulls back to fit 4.0 on the centreline (no z offset), so
+      // the sail face is front-most instead of the starboard wing
+      // covering it from a side angle, and the whole curved sail
+      // reads instead of a cropped wall filling the lower half.
+      // The atrium stop moves to the centreline (no z offset), so
+      // the sightline runs straight down the void between the wings
+      // instead of through the starboard wing, and pulls back to
+      // fit 3.0 with the aim raised to y 0.7 so the mast and truss
+      // at the top clear the header instead of cropping. The truss
+      // stop moves to the port side, face-on to the truss frame, so
+      // the lattice reads against the spine instead of behind it,
+      // and pulls back to fit 3.2 with the aim lowered to y 0.55 so
+      // the tower base lifts clear of the tour card.
       if(pilot?.slug==='burj-al-arab'&&focusPart){
        const fl=focusPart.name.toLowerCase();
        const baFit=(f:number)=>Math.max(.07,f/(2*Math.tan(halfFov))*1.35);
        if(fl==='private bridge deck'){dir=new T.Vector3(0.4,0.35,1).normalize();distance=baFit(3.2);aim=new T.Vector3(0.7,0.1,0);}
        else if(fl==='island pile field'){dir=new T.Vector3(0.3,0.25,1).normalize();distance=baFit(1.8);aim=new T.Vector3(0,-0.12,0);}
-       else if(fl==='sail fabric panel 01'){dir=new T.Vector3(-1,0.18,0.25).normalize();distance=baFit(3.0);aim=new T.Vector3(0,0.75,0);}
-       else if(fl==='atrium floor'){dir=new T.Vector3(-1,0.25,0.15).normalize();distance=baFit(2.5);aim=new T.Vector3(0,0.55,0);}
-       else if(fl==='biggest truss'){dir=new T.Vector3(-1,0.2,-0.5).normalize();distance=baFit(2.8);aim=new T.Vector3(0,0.7,0);}
+       else if(fl==='sail fabric panel 01'){dir=new T.Vector3(-1,0.2,0).normalize();distance=baFit(4.0);aim=new T.Vector3(0,0.75,0);}
+       else if(fl==='atrium floor'){dir=new T.Vector3(-1,0.25,0).normalize();distance=baFit(3.0);aim=new T.Vector3(0,0.7,0);}
+       else if(fl==='biggest truss'){dir=new T.Vector3(-0.5,0.25,-1).normalize();distance=baFit(3.2);aim=new T.Vector3(0,0.55,0);}
        else if(fl==='al muntaha restaurant'){dir=new T.Vector3(-1,0.25,0.3).normalize();distance=baFit(1.2);aim=new T.Vector3(-0.41,1.5,0);}
        else if(fl==='helipad deck'){dir=new T.Vector3(-1,0.3,0.35).normalize();distance=baFit(1.2);aim=new T.Vector3(-0.46,1.57,0);}
        else if(fl==='mast crown'){dir=new T.Vector3(-1,0.2,0.3).normalize();distance=baFit(3.5);aim=new T.Vector3(0,1.4,0);}

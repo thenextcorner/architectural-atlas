@@ -166,20 +166,30 @@ export default function Viewer({slug}:{slug:string}){
    else if(pilot.slug==='el-castillo'&&lower==='north wall, west of doorway'){setTourHighlight(null);setTourHighlightSector(null);setState(s=>({...s,selected:[]}));}
    else if(pilot.slug==='el-castillo'&&lower==='cenote water body'){setTourHighlight(atlas.parts.filter(p=>/cenote water/i.test(p.name)).map(p=>p.id));setTourHighlightSector(null);}
    else if(pilot.slug==='el-castillo'){setTourHighlight([part.id]);setTourHighlightSector(null);}
-   // Burj Al Arab pilot: the sail stop highlights all twelve fabric
-   // panels (the sail is the twelve panels, not one panel), the mast
-   // stop highlights the whole mast system (the crown is one small
-   // part of it), the atrium stop highlights the six inclined marble
-   // columns (the floor is a flat plate at the bottom of a 180 m void;
-   // the columns are the visible subject), the Al Muntaha stop
-   // highlights the restaurant plus its cantilever truss (the truss
-   // is what holds the room 27 m out from the structure), and the
-   // helipad stop highlights the deck plus its truss and safety rim.
-   // A whole-system highlight can read as a red block (the El
-   // Castillo temple lesson), so the sail and mast widenings stay
-   // inside their own systems and the atrium widening stays inside
-   // the columns. Every other stop highlights its own part.
-   else if(pilot.slug==='burj-al-arab'&&lower==='sail fabric panel 01'){setTourHighlight(atlas.parts.filter(p=>/sail fabric panel/i.test(p.name)).map(p=>p.id));setTourHighlightSector(null);}
+   // Burj Al Arab pilot: the sail stop highlights the whole sail
+   // (the twelve fabric panels plus the inner skin, seams, beams,
+   // cables, fairing and track: the facade system IS the sail).
+   // The panels alone do not read: the inner skin is a second
+   // surface nearly coplanar with the panels (the double skin,
+   // 50 cm apart, about 0.004 model units), and at the stop-3
+   // camera distance the depth buffer cannot separate them, so
+   // the un-highlighted inner skin wins the depth test and hides
+   // the highlighted panels behind it. Highlighting the whole
+   // facade system makes whichever sail surface wins the depth
+   // test render orange, so the sail reads as a solid orange sail.
+   // The mast stop highlights the whole mast system (the crown is
+   // one small part of it), the atrium stop highlights the six
+   // inclined marble columns (the floor is a flat plate at the
+   // bottom of a 180 m void; the columns are the visible subject),
+   // the Al Muntaha stop highlights the restaurant plus its
+   // cantilever truss (the truss is what holds the room 27 m out
+   // from the structure), and the helipad stop highlights the deck
+   // plus its truss and safety rim. A whole-system highlight can
+   // read as a red block (the El Castillo temple lesson), so the
+   // sail and mast widenings stay inside their own systems and
+   // the atrium widening stays inside the columns. Every other
+   // stop highlights its own part.
+   else if(pilot.slug==='burj-al-arab'&&lower==='sail fabric panel 01'){setTourHighlight(atlas.parts.filter(p=>p.system==='facade').map(p=>p.id));setTourHighlightSector(null);}
    else if(pilot.slug==='burj-al-arab'&&lower==='mast crown'){setTourHighlight(atlas.parts.filter(p=>p.system==='mast').map(p=>p.id));setTourHighlightSector(null);}
    else if(pilot.slug==='burj-al-arab'&&lower==='atrium floor'){setTourHighlight(atlas.parts.filter(p=>/atrium marble column/i.test(p.name)).map(p=>p.id));setTourHighlightSector(null);}
    else if(pilot.slug==='burj-al-arab'&&lower==='al muntaha restaurant'){setTourHighlight(atlas.parts.filter(p=>/al muntaha/i.test(p.name)).map(p=>p.id));setTourHighlightSector(null);}
