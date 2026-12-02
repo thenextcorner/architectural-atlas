@@ -889,17 +889,22 @@ export default function BuildingScene({atlas,state,onSelect,onProgress,onError,h
       // sits above the card with the temple behind it. The temple
       // stop drops to about 8 degrees at fit 1.4, so the north wall
       // reads face-on and the doorway opening reads as a rectangle
-      // instead of a foreshortened slot.
+      // instead of a foreshortened slot. Round 5: at 1280x800 the
+      // card starts higher in the frame, so the heads (stop 1) and
+      // the jaguar (stop 7) sat on the card's top edge there while
+      // reading fine at 1919. Both aims drop a touch (heads 0.1 to
+      // 0.0, jaguar 1.5 to 1.44), which lifts the subjects clear of
+      // the card at 1280 without moving them out of place at 1919.
       if(pilot?.slug==='el-castillo'&&focusPart){
        const fl=focusPart.name.toLowerCase();
        const elFit=(f:number)=>Math.max(.07,f/(2*Math.tan(halfFov))*1.35);
-       if(fl==='serpent head, northwest base: cranium'){dir=new T.Vector3(0,0.2,-1).normalize();distance=elFit(1.0);aim=new T.Vector3(0,0.1,-2.8);}
+       if(fl==='serpent head, northwest base: cranium'){dir=new T.Vector3(0,0.2,-1).normalize();distance=elFit(1.0);aim=new T.Vector3(0,0.0,-2.8);}
        else if(fl==='equinox shadow band'){dir=new T.Vector3(-0.7,0.4,-0.55).normalize();distance=elFit(2.8);aim=new T.Vector3(0,1.2,-2.0);}
        else if(fl==='lower flight, north stair'){dir=new T.Vector3(0.2,0.5,-0.85).normalize();distance=elFit(2.8);aim=new T.Vector3(0,1.0,-1.8);}
        else if(fl==='final step capstone (the 365th step)'){dir=new T.Vector3(0.2,0.35,-1).normalize();distance=elFit(2.0);aim=new T.Vector3(0,1.8,-0.1);}
        else if(fl==='north wall, west of doorway'){dir=new T.Vector3(0.2,0.15,-1).normalize();distance=elFit(1.4);aim=new T.Vector3(0,2.1,0);}
        else if(fl==='chacmool figure, torso and head'){dir=new T.Vector3(0.35,1.0,-0.8).normalize();distance=elFit(2.8);aim=new T.Vector3(0,1.45,-0.05);}
-       else if(fl==='red jaguar throne, body'){dir=new T.Vector3(0.7,0.45,0.55).normalize();distance=elFit(0.7);aim=new T.Vector3(0,1.5,0.14);}
+       else if(fl==='red jaguar throne, body'){dir=new T.Vector3(0.7,0.45,0.55).normalize();distance=elFit(0.7);aim=new T.Vector3(0,1.44,0.14);}
        else if(fl==='bone rows, south chamber back wall'){dir=new T.Vector3(0.1,0.55,0.85).normalize();distance=elFit(0.8);aim=new T.Vector3(0,1.59,-0.2);}
        else if(fl==='cenote water body'){dir=new T.Vector3(0.55,0.45,1).normalize();distance=elFit(3.2);aim=new T.Vector3(0,-1.0,0);}
       }
