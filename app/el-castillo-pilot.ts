@@ -205,14 +205,25 @@ export const EL_CASTILLO_CENOTE_PARTS = ['Cenote shaft, north half', 'Cenote sha
  * inner temple wall ring too: the ring is the wall that forces any
  * outside camera above 50 degrees, from where the jaguar reads as
  * a slab; with the ring gone the camera drops to about 27 degrees
- * from the south east and the jaguar reads in profile. */
+ * from the south east and the jaguar reads in profile. Round 6:
+ * the Chac Mool stop hides the wall ring too, for the same reason:
+ * the ring's north wall (1.65 tall at z -0.26) blocks any eye-level
+ * camera from the north, and the close interior shot needs to sit
+ * at the figure's height, about 1.5, from the north east. Round 6b:
+ * the capstone stop hides both serpent bodies, the green tube
+ * crosses the summit frame and is not the subject; the Chac Mool
+ * stop hides the tunnel shaft, the diagonal slab fills the close
+ * interior frame; the bone rows stop hides the wall ring too, so
+ * the camera can drop to about 20 degrees and the rows fill the
+ * frame instead of the pyramid slopes. */
 export function elCastilloConcealedParts(stopPart: string): string[] {
   const lower = stopPart.toLowerCase();
   if (lower === 'serpent head, northwest base: cranium') return ['Plumed serpent body, west balustrade', 'Plumed serpent body, east balustrade', ...EL_CASTILLO_CENOTE_PARTS];
+  if (lower === 'final step capstone (the 365th step)') return ['Plumed serpent body, west balustrade', 'Plumed serpent body, east balustrade', ...EL_CASTILLO_CENOTE_PARTS];
   if (lower === 'equinox shadow band') return ['West balustrade, north stair, lower ramp', 'West balustrade, north stair, upper ramp', 'Plumed serpent body, west balustrade', 'Plumed serpent body, east balustrade', ...EL_CASTILLO_CENOTE_PARTS];
-  if (lower === 'chacmool figure, torso and head') return ['Summit floor plate', 'Final step capstone (the 365th step)', 'Inner temple roof slab', 'North chamber, inner temple (Hall of Offerings)', ...EL_CASTILLO_CENOTE_PARTS];
+  if (lower === 'chacmool figure, torso and head') return ['Summit floor plate', 'Final step capstone (the 365th step)', 'Inner temple roof slab', 'North chamber, inner temple (Hall of Offerings)', 'Inner temple wall ring', 'Tunnel shaft', ...EL_CASTILLO_CENOTE_PARTS];
   if (lower === 'red jaguar throne, body') return ['Summit floor plate', 'Final step capstone (the 365th step)', 'Inner temple roof slab', 'South chamber, inner temple (Chamber of Sacrifices)', 'Inner temple wall ring', 'Tunnel shaft', ...EL_CASTILLO_CENOTE_PARTS];
-  if (lower === 'bone rows, south chamber back wall') return ['Summit floor plate', 'Final step capstone (the 365th step)', 'Inner temple roof slab', 'North chamber, inner temple (Hall of Offerings)', 'Tunnel shaft', ...EL_CASTILLO_CENOTE_PARTS];
+  if (lower === 'bone rows, south chamber back wall') return ['Summit floor plate', 'Final step capstone (the 365th step)', 'Inner temple roof slab', 'North chamber, inner temple (Hall of Offerings)', 'Inner temple wall ring', 'Tunnel shaft', ...EL_CASTILLO_CENOTE_PARTS];
   if (lower === 'cenote water body') return ['Cenote shaft, north half', 'Cenote shaft, south half', 'Bedrock block, northeast quadrant', 'Bedrock block, northwest quadrant', 'Bedrock block, southeast quadrant', 'Bedrock block, southwest quadrant', 'Limestone cap sheet'];
   return [...EL_CASTILLO_CENOTE_PARTS];
 }

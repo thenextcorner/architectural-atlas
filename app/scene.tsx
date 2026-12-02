@@ -895,18 +895,75 @@ export default function BuildingScene({atlas,state,onSelect,onProgress,onError,h
       // reading fine at 1919. Both aims drop a touch (heads 0.1 to
       // 0.0, jaguar 1.5 to 1.44), which lifts the subjects clear of
       // the card at 1280 without moving them out of place at 1919.
+      // Round 6, wide framing: the live re-test failed the round 1
+      // close-ups (the heads were red blobs with no features, the
+      // band was rectangles, the capstone a top-down jumble, the
+      // Chac Mool a tiny block) and the probe had passed them all,
+      // because the probe judges a highlight present as the subject
+      // reading. The probe is not trusted for pass or fail on this
+      // building, only for gross errors. The exterior stops now frame
+      // the whole pyramid (fit 6.0, the width of the 6.44 wide base
+      // from the north needs it at both widths: at fit 3.5 the near
+      // apron corners fall outside the 26 degree horizontal half
+      // field at 1280) at a low 12 to 15 degree elevation, with the
+      // aim dropped below the pyramid centre (y 0.5 to 0.7) so the
+      // whole stack sits above the tour card: the focus band centres
+      // the aim at y 459 at 1919 and 360 at 1280, while the live card
+      // top sits near 663 at 1919 and 465 at 1280, so a subject
+      // centred on the aim has only about 190 px of clearance below
+      // it at 1919 and 100 px at 1280. The band stop looks from the
+      // west north west, more westerly than round 1, so the band's
+      // west face reads nearer face-on and the seven-triangle zigzag
+      // reads instead of rectangles; the band is one slab, there are
+      // no separate triangle parts. The steps stop looks from the
+      // north west corner so two stairways read. The capstone stop
+      // frames the summit assembly at fit 2.0 from 12 degrees, the
+      // platform a wide orange step with the temple behind it. The
+      // temple stop pulls back to fit 1.7 at 8 degrees. The Chac Mool
+      // stop is a new close interior shot: the wall ring hides too
+      // (see elCastilloConcealedParts), the camera sits at eye level
+      // from the north east at fit 0.55, the figure about 120 px, the
+      // sightline clearing the inner step rings (the top ring is
+      // 1.36, the sightline stays above 1.48). The jaguar widens to
+      // fit 0.9 with the aim dropped to 1.35, so the whole animal
+      // clears the tall jaguar card (402 chars) at 1280. The bone
+      // rows widen to fit 1.0. The cenote widens to fit 5.5 from the
+      // south east at 15 degrees, pyramid above and cavity below.
+      // Round 6b: the probe renders (looked at directly, not the
+      // probe's verdicts) showed three of the round 6 shots still
+      // failing. The band read as rectangles because the WNW angle
+      // foreshortens its teeth, so it goes near due west, face-on,
+      // fit 4.2. The capstone read as a tall orange block from 12
+      // degrees, so it goes to 33 degrees down at fit 2.6, the Burj
+      // deck solution for a thin plate. The Chac Mool eye-level shot
+      // filled the frame with the brown inner pyramid and the tunnel
+      // shaft, so it goes back to a 42 degree top-down view into the
+      // open room at fit 1.8, figure about 60 px, tunnel shaft
+      // hidden. The bone rows were small in a frame of peach pyramid
+      // slopes, so the camera drops to 20 degrees at fit 0.65 with
+      // the wall ring hidden, rows about 330 px wide. Round 6c: the
+      // capstone summit still sat low in the frame with the platform
+      // at the card edge, so the aim drops to the upper terraces
+      // (y 1.3) and the platform and temple sit in the upper middle,
+      // clear of the card. The Chac Mool figure was still a small red
+      // block at fit 1.8, so it goes to fit 1.2, figure about 90 px.
+      // Round 6d: the 1280 probe showed the wide exterior stops
+      // sitting low, the stair base and the cenote cavity at the card
+      // edge, so the aims lift 0.25 and the wide fits go 5.5 to 6.0
+      // (6.2 for the cenote), giving the base and the cavity room
+      // above the card at both widths.
       if(pilot?.slug==='el-castillo'&&focusPart){
        const fl=focusPart.name.toLowerCase();
        const elFit=(f:number)=>Math.max(.07,f/(2*Math.tan(halfFov))*1.35);
-       if(fl==='serpent head, northwest base: cranium'){dir=new T.Vector3(0,0.2,-1).normalize();distance=elFit(1.0);aim=new T.Vector3(0,0.0,-2.8);}
-       else if(fl==='equinox shadow band'){dir=new T.Vector3(-0.7,0.4,-0.55).normalize();distance=elFit(2.8);aim=new T.Vector3(0,1.2,-2.0);}
-       else if(fl==='lower flight, north stair'){dir=new T.Vector3(0.2,0.5,-0.85).normalize();distance=elFit(2.8);aim=new T.Vector3(0,1.0,-1.8);}
-       else if(fl==='final step capstone (the 365th step)'){dir=new T.Vector3(0.2,0.35,-1).normalize();distance=elFit(2.0);aim=new T.Vector3(0,1.8,-0.1);}
-       else if(fl==='north wall, west of doorway'){dir=new T.Vector3(0.2,0.15,-1).normalize();distance=elFit(1.4);aim=new T.Vector3(0,2.1,0);}
-       else if(fl==='chacmool figure, torso and head'){dir=new T.Vector3(0.35,1.0,-0.8).normalize();distance=elFit(2.8);aim=new T.Vector3(0,1.45,-0.05);}
-       else if(fl==='red jaguar throne, body'){dir=new T.Vector3(0.7,0.45,0.55).normalize();distance=elFit(0.7);aim=new T.Vector3(0,1.44,0.14);}
-       else if(fl==='bone rows, south chamber back wall'){dir=new T.Vector3(0.1,0.55,0.85).normalize();distance=elFit(0.8);aim=new T.Vector3(0,1.59,-0.2);}
-       else if(fl==='cenote water body'){dir=new T.Vector3(0.55,0.45,1).normalize();distance=elFit(3.2);aim=new T.Vector3(0,-1.0,0);}
+       if(fl==='serpent head, northwest base: cranium'){dir=new T.Vector3(0.12,0.25,-0.98).normalize();distance=elFit(6.0);aim=new T.Vector3(0,0.25,0);}
+       else if(fl==='equinox shadow band'){dir=new T.Vector3(-0.95,0.2,-0.25).normalize();distance=elFit(4.2);aim=new T.Vector3(-0.3,1.15,-1.5);}
+       else if(fl==='lower flight, north stair'){dir=new T.Vector3(-0.65,0.22,-0.75).normalize();distance=elFit(6.0);aim=new T.Vector3(0,0.35,0);}
+       else if(fl==='final step capstone (the 365th step)'){dir=new T.Vector3(0.15,0.65,-1).normalize();distance=elFit(2.6);aim=new T.Vector3(0,1.3,0);}
+       else if(fl==='north wall, west of doorway'){dir=new T.Vector3(0.2,0.14,-1).normalize();distance=elFit(1.7);aim=new T.Vector3(0,2.02,0);}
+       else if(fl==='chacmool figure, torso and head'){dir=new T.Vector3(0.5,0.75,-0.65).normalize();distance=elFit(1.2);aim=new T.Vector3(0.02,1.47,-0.09);}
+       else if(fl==='red jaguar throne, body'){dir=new T.Vector3(0.7,0.45,0.55).normalize();distance=elFit(0.9);aim=new T.Vector3(0,1.35,0.14);}
+       else if(fl==='bone rows, south chamber back wall'){dir=new T.Vector3(0.12,0.35,0.92).normalize();distance=elFit(0.65);aim=new T.Vector3(0,1.55,-0.2);}
+       else if(fl==='cenote water body'){dir=new T.Vector3(0.55,0.3,1).normalize();distance=elFit(6.2);aim=new T.Vector3(0,0.05,0);}
       }
       controls.maxDistance=Math.max(40,distance*2);
       controls.target.copy(aim);
