@@ -790,37 +790,38 @@ export default function BuildingScene({atlas,state,onSelect,onProgress,onError,h
        else if(fl==='at the top sky, level 148'){dir=new T.Vector3(0.4,1.3,1).normalize();distance=burjFit(2.8);aim=new T.Vector3(0,0.55,0);}
        else if(fl==='pinnacle pipe'){dir=new T.Vector3(0.3,0.45,1).normalize();distance=burjFit(2.3);aim=new T.Vector3(0,1.6,0);}
       }
-      // El Castillo pilot: per-stop framing for the cut 4-stop tour
+      // El Castillo pilot: per-stop framing for the cut 3-stop tour
       // (Dec 2026). The tour was nine stops; two camera fix rounds
       // failed the live check, so the stops whose subjects did not
-      // read were cut and only these four remain. North is -z: the
+      // read were cut and only these three remain. North is -z: the
       // main stair and the temple doorway face north, away from the
       // default three-quarter view from the south east, so the
       // north-face stops look from the north west. The foundation
       // hides at every stop except the cenote (the scene does not
       // occlude below-ground parts, so the bedrock slab rendered on
-      // top of the inner pyramid and the subjects), and the
+      // top of the inner pyramid and the subjects), the
       // astronomy-and-orientation system hides during the whole tour
-      // (the azimuth sightline sliced across every frame). The
-      // removed framings are in git history (commits 569be55,
-      // f907184, 4d3539c). Raising the camera aim moves the subject
+      // (the azimuth sightline sliced across every frame), and the
+      // inner-substructure system hides at the two exterior stops
+      // (the orange inner pyramid showed through the open north
+      // stairwell and across the temple's edges). The removed
+      // framings are in git history (commits 569be55, f907184,
+      // 4d3539c, c496e39). Raising the camera aim moves the subject
       // DOWN in the frame (the aim is the point the camera looks
       // at), which is why two rounds slid subjects behind the card.
       // The steps stop looks from the north west corner at fit 6.0,
       // so two stairways read with the whole pyramid in frame. The
       // temple stop is the round 1 framing: 8 degrees face-on at
       // fit 1.4, the north wall and the doorway in frame, temple
-      // clear of the card. The bone rows stop looks from the south
-      // at 20 degrees, fit 0.65, wall ring hidden, rows face-on.
-      // The cenote stop is the original build framing: fit 3.2
-      // from the south east, aim below ground at y -1.0, so the
-      // cavity and the slab read with the pyramid above.
+      // clear of the card. The cenote stop is the original build
+      // framing: fit 3.2 from the south east, aim below ground at
+      // y -1.0, so the cavity and the slab read with the pyramid
+      // above.
       if(pilot?.slug==='el-castillo'&&focusPart){
        const fl=focusPart.name.toLowerCase();
        const elFit=(f:number)=>Math.max(.07,f/(2*Math.tan(halfFov))*1.35);
        if(fl==='lower flight, north stair'){dir=new T.Vector3(-0.65,0.22,-0.75).normalize();distance=elFit(6.0);aim=new T.Vector3(0,0.35,0);}
        else if(fl==='north wall, west of doorway'){dir=new T.Vector3(0.2,0.15,-1).normalize();distance=elFit(1.4);aim=new T.Vector3(0,2.1,0);}
-       else if(fl==='bone rows, south chamber back wall'){dir=new T.Vector3(0.12,0.35,0.92).normalize();distance=elFit(0.65);aim=new T.Vector3(0,1.55,-0.2);}
        else if(fl==='cenote water body'){dir=new T.Vector3(0.55,0.45,1).normalize();distance=elFit(3.2);aim=new T.Vector3(0,-1.0,0);}
       }
       controls.maxDistance=Math.max(40,distance*2);

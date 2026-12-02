@@ -64,10 +64,13 @@ export const EL_CASTILLO_LAYERS: PilotLayer[] = [
 /** Tour stops, cut to the stops that read (Dec 2026). The tour was
  * nine stops; two camera fix rounds failed the live check, and the
  * limit is the model, not the cameras: small subjects read as red
- * blocks under the uniform highlight. The cut keeps the four stops
+ * blocks under the uniform highlight. The cut keeps the three stops
  * whose subject reads as the named thing, in narrative order: climb
- * the 91 steps, stand before the summit temple, see the bone rows
- * in the buried temple, end below the pyramid at the cenote.
+ * the 91 steps, stand before the summit temple, end below the
+ * pyramid at the cenote. The bone rows were cut in a second pass:
+ * they read as two flat red bars floating with no back wall, the
+ * camera sitting inside the model, so they did not meet the cut
+ * bar either.
  * Dropped: the serpent heads (tiny red blobs, no snout, eyes or
  * fangs in all three live checks); the equinox shadow band (the
  * markers are rectangles while the card says seven triangles, and
@@ -75,16 +78,16 @@ export const EL_CASTILLO_LAYERS: PilotLayer[] = [
  * multi-tier surface, not one distinct step); the Chac Mool (a weak
  * first-check pass, then failed twice with the identical camera, so
  * the pass was lenient, not the camera); the Red Jaguar (reads as a
- * generic blocky animal, not a jaguar). Each name matches a hotspot
- * in stories/el-castillo.json, so the stop text is the hotspot
- * text. The dropped stops stay as story hotspots and hotspot dots;
- * only the tour list changes. The azimuth sightline stays as a
- * hotspot dot in Explode mode; it is a flat ground line, not a
- * stop. */
+ * generic blocky animal, not a jaguar); the bone rows (two flat red
+ * bars floating, no back wall, camera inside the model). Each name
+ * matches a hotspot in stories/el-castillo.json, so the stop text
+ * is the hotspot text. The dropped stops stay as story hotspots
+ * and hotspot dots; only the tour list changes. The azimuth
+ * sightline stays as a hotspot dot in Explode mode; it is a flat
+ * ground line, not a stop. */
 export const EL_CASTILLO_TOUR: string[] = [
   'Lower flight, north stair',
   'North wall, west of doorway',
-  'Bone rows, south chamber back wall',
   'Cenote water body',
 ];
 
@@ -129,31 +132,40 @@ export function elCastilloLayer(p: Part): number {
  * the summit temple), leaving the buried inner pyramid standing on
  * the plaza with its temple on top: a temple over a temple, the way
  * the Empire State lobby stops hide the tower envelope so the room
- * reads. Nothing is hidden for the exterior stops, and the vertical
- * shell is never hidden around a subject that sits in it: that is
- * what broke the Burj deck stops. Every stop except the cenote also
- * hides the foundation (bedrock, limestone cap, cenote water and
- * shaft): the scene does not occlude below-ground parts, so the
- * 4.8 m bedrock slab renders on top of the inner pyramid and the
- * subjects from the steep tour cameras, and fills the foreground
- * as a blue table at the exterior stops. The bedrock is below the
- * plaza surface, so hiding it leaves the pyramid standing on the
- * tan plaza, which is what a visitor sees. The cenote stop hides
- * no system: the water is the subject there, and the bedrock and
- * cap hide as named parts instead. Every stop also hides the
- * astronomy-and-orientation system: the azimuth sightline is a long
- * flat slab at ground level that slices diagonally across the model
- * in every tour frame, and the equinox sun path arc sweeps across
- * the top of the frame; both are About items, not tour subjects, and
- * the tour card carries the astronomy. The azimuth sightline stays
- * as a hotspot dot in Explode mode. The equinox stop also hides the
- * inner-substructure system: the inner pyramid, seen through the
- * open north stairwell from the west north west, sits in front of
- * the shadow band in screen space and covers it (proved by turning
- * the systems back on one at a time: the band reads with every
- * other system on, and vanishes the moment the inner pyramid
- * returns). The band is the subject there, and the inner pyramid
- * is not. */
+ * reads. The exterior stops hide the inner-substructure system as
+ * well: the orange inner pyramid shows through the open north
+ * stairwell and across the temple's lower and side edges, dominating
+ * the centre of the steps frame and cutting the temple into a
+ * cutaway block, and it is fully buried inside the outer pyramid
+ * (its rings top out at 1.36 against the outer pyramid's 2.4, and
+ * its widest ring is 1.29 half-width against the base's 2.2), so
+ * hiding it leaves the outer shell solid with no visible gap; the
+ * only part outside the base is the small tunnel portal frame at
+ * ground level, which is invisible in the wide exterior framing.
+ * The cenote stop does not hide it: the water is the subject there
+ * and the live check did not flag the inner pyramid in that frame.
+ * Every stop except the cenote also hides the foundation (bedrock,
+ * limestone cap, cenote water and shaft): the scene does not
+ * occlude below-ground parts, so the 4.8 m bedrock slab renders on
+ * top of the inner pyramid and the subjects from the steep tour
+ * cameras, and fills the foreground as a blue table at the exterior
+ * stops. The bedrock is below the plaza surface, so hiding it leaves
+ * the pyramid standing on the tan plaza, which is what a visitor
+ * sees. The cenote stop hides no system: the water is the subject
+ * there, and the bedrock and cap hide as named parts instead. Every
+ * stop also hides the astronomy-and-orientation system: the azimuth
+ * sightline is a long flat slab at ground level that slices
+ * diagonally across the model in every tour frame, and the equinox
+ * sun path arc sweeps across the top of the frame; both are About
+ * items, not tour subjects, and the tour card carries the astronomy.
+ * The azimuth sightline stays as a hotspot dot in Explode mode. The
+ * equinox stop also hides the inner-substructure system: the inner
+ * pyramid, seen through the open north stairwell from the west north
+ * west, sits in front of the shadow band in screen space and covers
+ * it (proved by turning the systems back on one at a time: the band
+ * reads with every other system on, and vanishes the moment the
+ * inner pyramid returns). The band is the subject there, and the
+ * inner pyramid is not. */
 export function elCastilloConcealedSystems(stopPart: string): string[] {
   const lower = stopPart.toLowerCase();
   if (lower === 'cenote water body') return ['astronomy-and-orientation'];
@@ -161,7 +173,7 @@ export function elCastilloConcealedSystems(stopPart: string): string[] {
   if (lower === 'chacmool figure, torso and head' || lower === 'red jaguar throne, body' || lower === 'bone rows, south chamber back wall') {
     return ['terrace-shells', 'terrace-decks', 'grand-stairways', 'balustrades', 'serpent-sculpture', 'summit-temple', 'foundation-hydrology', 'astronomy-and-orientation'];
   }
-  return ['foundation-hydrology', 'astronomy-and-orientation'];
+  return ['foundation-hydrology', 'astronomy-and-orientation', 'inner-substructure'];
 }
 
 /** The cenote water and its shaft: the parts below ground that the
