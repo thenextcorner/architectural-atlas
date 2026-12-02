@@ -2,10 +2,11 @@ import type {Part} from './atlas';
 import {COLOSSEUM_LAYERS, COLOSSEUM_TOUR, colosseumLayer, FLOOR_GAP} from './colosseum-pilot';
 import {EMPIRE_STATE_LAYERS, EMPIRE_STATE_TOUR, empireStateLayer, EMPIRE_STATE_FLOOR_GAP, EMPIRE_STATE_LAYER_TOPS, empireStateConcealedSystems, empireStateConcealedParts} from './empire-state-pilot';
 import {BURJ_KHALIFA_LAYERS, BURJ_KHALIFA_TOUR, burjKhalifaLayer, BURJ_KHALIFA_FLOOR_GAP, BURJ_KHALIFA_LAYER_TOPS, burjKhalifaConcealedSystems, burjKhalifaConcealedParts, burjKhalifaGhostedParts} from './burj-khalifa-pilot';
+import {EL_CASTILLO_LAYERS, EL_CASTILLO_TOUR, elCastilloLayer, EL_CASTILLO_FLOOR_GAP, EL_CASTILLO_LAYER_TOPS, elCastilloConcealedSystems, elCastilloConcealedParts, elCastilloGhostedParts, elCastilloFloorsHiddenParts} from './el-castillo-pilot';
 
 /** A building with Floors and Tour modes. The Colosseum was the first
  * pilot; the Empire State Building is the second; the Burj Khalifa is
- * the third. Every other building has no pilot and keeps Explode only. */
+ * the third; El Castillo is the fourth. Every other building has no pilot and keeps Explode only. */
 export interface PilotLayer {
   name: string;
   label: string;
@@ -25,6 +26,12 @@ export interface Pilot {
   layerOf(p: Part): number;
   /** Systems that are not a floor and stay hidden in Floors mode. */
   floorsHiddenSystems: string[];
+  /** Optional named parts that are not a floor and stay hidden in
+   * Floors mode. El Castillo hides the plaza paving and the north
+   * causeway there: the paving is ground, not a layer of the
+   * building, and at 3.3 times the pyramid's width it read as huge
+   * empty slabs around a small stack. */
+  floorsHiddenParts?: string[];
   /** Systems hidden for a tour stop, so an interior subject reads. */
   concealedSystems(stopPart: string): string[];
   /** Named parts hidden for a tour stop. */
@@ -115,10 +122,25 @@ const BURJ_KHALIFA_PILOT: Pilot = {
   floorsExtent: (a) => Math.sqrt(Math.max(0, Math.min(1, a))),
 };
 
+const EL_CASTILLO_PILOT: Pilot = {
+  slug: 'el-castillo',
+  layers: EL_CASTILLO_LAYERS,
+  tour: EL_CASTILLO_TOUR,
+  floorGap: EL_CASTILLO_FLOOR_GAP,
+  layerOf: elCastilloLayer,
+  floorsHiddenSystems: ['astronomy-and-orientation'],
+  floorsHiddenParts: elCastilloFloorsHiddenParts(),
+  concealedSystems: elCastilloConcealedSystems,
+  concealedParts: elCastilloConcealedParts,
+  ghostedParts: elCastilloGhostedParts,
+  layerTops: EL_CASTILLO_LAYER_TOPS,
+};
+
 const PILOTS: Record<string, Pilot> = {
   colosseum: COLOSSEUM_PILOT,
   'empire-state': EMPIRE_STATE_PILOT,
   'burj-khalifa': BURJ_KHALIFA_PILOT,
+  'el-castillo': EL_CASTILLO_PILOT,
 };
 
 export function getPilot(slug: string): Pilot | null {

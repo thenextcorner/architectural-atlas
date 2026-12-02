@@ -500,10 +500,11 @@ export default function BuildingScene({atlas,state,onSelect,onProgress,onError,h
      // They remain visible in Explode mode and in the Tour, where the
      // fallen wall is a stop of its own.
      const floorsHidden=(s.mode??'explode')==='floors'&&(pilot?.floorsHiddenSystems.includes(p.system)??false);
+     const floorsHiddenPart=(s.mode??'explode')==='floors'&&(pilot?.floorsHiddenParts??[]).some(n=>n.toLowerCase()===p.name.toLowerCase());
      const sailsHidden=(focusIsSand||focusIsHypogeum||focusIsBox)&&p.system==='velarium'&&/sail/i.test(p.name);
      const floorHidden=focusIsHypogeum&&/sand surface|floor planks|podium ring|arena wall|arena fence|balustrade/i.test(p.name);
      const pilotHidden=concealedSystems.has(p.system)||concealedParts.has(p.name.toLowerCase());
-     const shown=!floorsHidden&&!sailsHidden&&!floorHidden&&!pilotHidden&&(s.isolate?selection.has(p.id):visible.has(p.system)||selection.has(p.id));
+     const shown=!floorsHidden&&!floorsHiddenPart&&!sailsHidden&&!floorHidden&&!pilotHidden&&(s.isolate?selection.has(p.id):visible.has(p.system)||selection.has(p.id));
      const selected=selection.has(p.id);data.set([dx,dy,dz,shown?(ghostedParts.has(p.name.toLowerCase())?2:1):0],i*4);selectedData[i*4]=selected?255:0;highlightData[i*4]=highlight.has(p.id)?255:0;
      markerPositions.set(data[i*4+3]>.5?[c.x+dx,c.y+dy,c.z+dz]:[10000,10000,10000],i*3);const mesh=pickers[i];if(mesh){mesh.position.set(dx,dy,dz);mesh.updateMatrix();mesh.updateMatrixWorld(true);}
     });partTexture.needsUpdate=true;selectionTexture.needsUpdate=true;highlightTexture.needsUpdate=true;markerGeometry.attributes.position.needsUpdate=true;lastState=s;lastExtent=amount;dirty=true;
@@ -590,6 +591,20 @@ export default function BuildingScene({atlas,state,onSelect,onProgress,onError,h
      // above them.
      if(pilot?.slug==='burj-khalifa'&&focusPart&&focusPart.name.toLowerCase()==='pinnacle pipe'){
       atlas.parts.forEach((p,i)=>{if(p.system==='spire')box.union(bounds[i].clone().translate(new T.Vector3(data[i*4],data[i*4+1],data[i*4+2])));});
+     }
+     // El Castillo pilot: three stops frame a whole assembly, not one
+     // part. The serpent heads stop frames the whole head (cranium
+     // plus jaw); the steps stop frames the whole north stair (all
+     // three flights plus the landing apron), because the 91 steps
+     // are the stair, not one flight; the temple stop frames the
+     // whole summit temple (the wall is one small part of it). The
+     // focus part stays the single hotspot part, so the concealment
+     // still keys off it.
+     if(pilot?.slug==='el-castillo'&&focusPart){
+      const fl=focusPart.name.toLowerCase();
+      if(fl==='serpent head, northwest base: cranium'){atlas.parts.forEach((p,i)=>{if(/serpent head, northwest base/i.test(p.name))box.union(bounds[i].clone().translate(new T.Vector3(data[i*4],data[i*4+1],data[i*4+2])));});}
+      else if(fl==='lower flight, north stair'){atlas.parts.forEach((p,i)=>{if(/flight, north stair/i.test(p.name)||p.name==='Landing apron, north stair')box.union(bounds[i].clone().translate(new T.Vector3(data[i*4],data[i*4+1],data[i*4+2])));});}
+      else if(fl==='north wall, west of doorway'){atlas.parts.forEach((p,i)=>{if(p.system==='summit-temple')box.union(bounds[i].clone().translate(new T.Vector3(data[i*4],data[i*4+1],data[i*4+2])));});}
      }
      if(!box.isEmpty()){
       const center=box.getCenter(new T.Vector3()),size=box.getSize(new T.Vector3());
@@ -776,6 +791,49 @@ export default function BuildingScene({atlas,state,onSelect,onProgress,onError,h
        else if(fl==='observation deck, level 124'){dir=new T.Vector3(0.4,1.3,1).normalize();distance=burjFit(3.0);aim=new T.Vector3(0,0.65,0);}
        else if(fl==='at the top sky, level 148'){dir=new T.Vector3(0.4,1.3,1).normalize();distance=burjFit(2.8);aim=new T.Vector3(0,0.55,0);}
        else if(fl==='pinnacle pipe'){dir=new T.Vector3(0.3,0.45,1).normalize();distance=burjFit(2.3);aim=new T.Vector3(0,1.6,0);}
+      }
+      // El Castillo pilot: per-stop framing, calibrated from the renders.
+      // North is -z: the main stair, the serpent heads, the shadow band
+      // and the temple doorway all face north, away from the default
+      // three-quarter view from the south east, so the north-face stops
+      // look from the north west. The first cameras were too low and
+      // too close (fit 1.2 at 12 degrees for the serpent heads): the
+      // ground disc and the limestone cap filled the frame and the head
+      // was a speck. The second cameras went too far the other way
+      // (40 degrees, fit 4.0): the bedrock slab, a flat blue table
+      // 4.8 m across, filled the frame face-on and the pyramid shrank
+      // to the top edge. The north-face stops now sit at about 25
+      // degrees with a tighter fit, so the pyramid face fills the
+      // frame and the ground reads as a band at the base, and the
+      // foundation hides at every stop except the cenote (the scene
+      // does not occlude below-ground parts, so the bedrock slab
+      // rendered on top of the inner pyramid and the subjects). The
+      // capstone stop looks down from the north at about 38 degrees,
+      // so the thin capstone reads as a plate on the summit floor
+      // instead of an edge-on stripe, and tight enough that the
+      // ground disc stays out of the frame. The temple stop pulls
+      // back to fit 2.3: at fit 1.1 the whole-system highlight made
+      // the temple one orange block that filled the frame edge to
+      // edge. The three inner-temple stops frame the whole revealed
+      // inner pyramid (fit 2.8), not just the little room: the outer
+      // pyramid is hidden for those stops, the roof slab and the
+      // chamber box are gone, the wall ring frames the room, and the
+      // subject sits at the centre with the inner pyramid below it.
+      // The cenote stop looks down from the south east at the water
+      // below the pyramid, with the shaft shells, the bedrock and
+      // the limestone cap hidden so the sightline reaches the water.
+      if(pilot?.slug==='el-castillo'&&focusPart){
+       const fl=focusPart.name.toLowerCase();
+       const elFit=(f:number)=>Math.max(.07,f/(2*Math.tan(halfFov))*1.35);
+       if(fl==='serpent head, northwest base: cranium'){dir=new T.Vector3(-0.55,0.45,-0.75).normalize();distance=elFit(2.8);aim=new T.Vector3(-0.4,0.4,-2.89);}
+       else if(fl==='equinox shadow band'){dir=new T.Vector3(-0.5,0.45,-0.7).normalize();distance=elFit(2.8);aim=new T.Vector3(-0.44,0.92,-1.86);}
+       else if(fl==='lower flight, north stair'){dir=new T.Vector3(0.2,0.5,-0.85).normalize();distance=elFit(2.8);aim=new T.Vector3(0,1.0,-1.8);}
+       else if(fl==='final step capstone (the 365th step)'){dir=new T.Vector3(0.35,0.75,-0.9).normalize();distance=elFit(1.6);}
+       else if(fl==='north wall, west of doorway'){dir=new T.Vector3(0.3,0.45,-1).normalize();distance=elFit(2.3);aim=new T.Vector3(0,2.15,0);}
+       else if(fl==='chacmool figure, torso and head'){dir=new T.Vector3(0.35,1.0,-0.8).normalize();distance=elFit(2.8);aim=new T.Vector3(0,1.45,-0.05);}
+       else if(fl==='red jaguar throne, body'){dir=new T.Vector3(0.35,1.0,0.8).normalize();distance=elFit(2.8);aim=new T.Vector3(0,1.45,0.05);}
+       else if(fl==='bone rows, south chamber back wall'){dir=new T.Vector3(0.3,1.0,-0.7).normalize();distance=elFit(2.2);aim=new T.Vector3(0,1.59,-0.2);}
+       else if(fl==='cenote water body'){dir=new T.Vector3(0.55,0.45,1).normalize();distance=elFit(3.2);aim=new T.Vector3(0,-1.0,0);}
       }
       controls.maxDistance=Math.max(40,distance*2);
       controls.target.copy(aim);
