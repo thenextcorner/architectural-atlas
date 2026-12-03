@@ -1043,24 +1043,44 @@ export default function BuildingScene({atlas,state,onSelect,onProgress,onError,h
    // a dot on any highlighted part hides. The other stops' dots stay
    // as context, and the dots return in Explode mode and at the other
    // tour stops, and the other pilots are untouched.
-   // Golden Gate light standards stop: the framing is a close
-   // deck-level shot at fit 0.1, so every other hotspot's anchor
-   // (part top plus 0.03) lands off-screen or floats in empty sky
-   // above the deck: the movable median barrier's dot sat at
-   // (960, 301) in mid-air, 0.03 above a hairline barrier. Hide all
-   // dots at this stop; the highlight and the card already point at
-   // the subject.
-   const ggStandardsStop=(s.mode??'explode')==='tour'&&pilot?.slug==='golden-gate'&&focusPartName==='art deco light standards, suspended span';
+   // Golden Gate tour: hide every hotspot dot at every stop. The
+   // tour card already names the subject, and the dots are context
+   // that floats: at stop 5 the south anchorage dot sat at
+   // (1162, 345) in empty sky above the deck, and at stop 6 the
+   // Fort Point arch dot sat at (636, 307) in empty sky left of the
+   // deck. Both are the neighboring stop's subject, and at these
+   // tight low framings (fit 0.25 and 0.15) the neighbor sits just
+   // outside the frame while its anchor (part top plus 0.03)
+   // projects into the frame with nothing under it. The old
+   // standards-stop-only rule hid the same failure at stop 7 (the
+   // median barrier dot at (960, 301)); one rule for all seven
+   // stops replaces it. Explode mode keeps the dots, anchored to
+   // their parts, and the other pilots are untouched.
+   const ggTour=(s.mode??'explode')==='tour'&&pilot?.slug==='golden-gate';
    const elTourHighlight=(s.mode??'explode')==='tour'&&(pilot?.slug==='el-castillo'||pilot?.slug==='burj-al-arab'||pilot?.slug==='golden-gate')?new Set(s.highlight??[]):null;
    hotspotDefs.forEach((h,k)=>{
     const i=hotspotIdx[k],dot=dots[k];
     if((s.mode??'explode')==='floors'){dot.hidden=true;if(openHotspot===k)closeHotspot();return;}
     if(burjDeckStop&&burjDeckDot.test(h.part)){dot.hidden=true;if(openHotspot===k)closeHotspot();return;}
     if(elTourHighlight&&i>=0&&elTourHighlight.has(atlas.parts[i].id)){dot.hidden=true;if(openHotspot===k)closeHotspot();return;}
-    if(ggStandardsStop){dot.hidden=true;if(openHotspot===k)closeHotspot();return;}
+    if(ggTour){dot.hidden=true;if(openHotspot===k)closeHotspot();return;}
     if(i<0||!ready||data[i*4+3]<.5){dot.hidden=true;if(openHotspot===k)closeHotspot();return;}
     const b0=bounds[i].min,b1=bounds[i].max;
-    projected.set((b0.x+b1.x)/2+data[i*4],b1.y+data[i*4+1]+.03,(b0.z+b1.z)/2+data[i*4+2]).project(camera);
+    // Golden Gate main cables: the usual anchor is the bbox centre
+    // at the part's top, but the cable is a catenary: its top
+    // (0.208) is at the towers while its centre x is mid-span,
+    // where the cable sags to 0.078, so the dot sat 0.16 above the
+    // cable in empty sky at any wide framing (957, 412 in the
+    // default view). Anchor it at the cable's north tower saddle
+    // instead: the bbox max-x/max-y corner is a point on the cable
+    // where it crosses the north tower, clear of the deck dots at
+    // mid-span. No lift here: the dot sits on the cable and tower
+    // junction itself. Computed from the part's bounds, so it holds
+    // on both variants (the cable bounds are identical in Simple
+    // and Detailed).
+    const ggCable=pilot?.slug==='golden-gate'&&h.part.toLowerCase()==='east main span cable';
+    const ax=ggCable?b1.x:(b0.x+b1.x)/2,ay=ggCable?b1.y:b1.y+.03,az=(b0.z+b1.z)/2;
+    projected.set(ax+data[i*4],ay+data[i*4+1],az+data[i*4+2]).project(camera);
     if(projected.z<-1||projected.z>1){dot.hidden=true;if(openHotspot===k)closeHotspot();return;}
     dot.hidden=false;
     dot.style.transform=`translate(${((projected.x+1)*el.clientWidth/2).toFixed(1)}px,${((1-projected.y)*el.clientHeight/2).toFixed(1)}px)`;
