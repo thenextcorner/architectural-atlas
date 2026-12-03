@@ -637,6 +637,14 @@ export default function BuildingScene({atlas,state,onSelect,onProgress,onError,h
       if(fl==='south tower west leg, lower tier section'){atlas.parts.forEach((p,i)=>{if(p.system==='south-tower')box.union(bounds[i].clone().translate(new T.Vector3(data[i*4],data[i*4+1],data[i*4+2])));});}
       else if(fl==='east main span cable'){atlas.parts.forEach((p,i)=>{if(p.system==='main-cables')box.union(bounds[i].clone().translate(new T.Vector3(data[i*4],data[i*4+1],data[i*4+2])));});}
      }
+     // Rijksmuseum pilot: the twin towers stop frames both towers, not
+     // one spire. The west spire is one small part of the pair (the
+     // shafts, belfries and spires of both towers, 0.576 wide and
+     // 0.672 tall together). The focus part stays the single hotspot
+     // part, so the concealment still keys off it.
+     if(pilot?.slug==='rijksmuseum'&&focusPart&&focusPart.name.toLowerCase()==='west twin tower spire'){
+      atlas.parts.forEach((p,i)=>{if(/twin tower/i.test(p.name))box.union(bounds[i].clone().translate(new T.Vector3(data[i*4],data[i*4+1],data[i*4+2])));});
+     }
      if(!box.isEmpty()){
       const center=box.getCenter(new T.Vector3()),size=box.getSize(new T.Vector3());
       const halfFov=T.MathUtils.degToRad(camera.fov/2);
@@ -990,6 +998,64 @@ export default function BuildingScene({atlas,state,onSelect,onProgress,onError,h
        else if(fl==='south anchorage main block'){dir=new T.Vector3(0.3,0.2,1).normalize();distance=ggFit(0.15);aim=new T.Vector3(-0.88,0.068,0);}
        else if(fl==='art deco light standards, suspended span'){dir=new T.Vector3(0.2,0.35,1).normalize();distance=ggFit(0.1);aim=new T.Vector3(0,0.08,0);}
       }
+      // Rijksmuseum pilot: per-stop framing, calibrated from the
+      // model geometry and two probe rounds. The building runs
+      // along x (2.4 long, 0.384 deep, 0.736 tall to the spire
+      // tip) with the Museumplein front on the south (+z), so the
+      // exterior stops look from the south and the library stop
+      // looks from the north (-z). The default tour camera would
+      // land inside the model for the small parts and flip to
+      // the elevated 33-degree framing, which shows the roof
+      // instead of the subject for the passage vault (the roof
+      // slabs sit at y 0.352 above the 0.144 vault), so every
+      // stop gets its own camera. Round 1 showed the first
+      // cameras were far too close: a solid building, unlike
+      // the open Golden Gate frame, fills a close camera with
+      // brick and roof and the subject drowns, so every exterior
+      // stop pulls back to fit the subject with the facade as
+      // context. The passage stop looks into the tunnel from
+      // the south at near ground level at fit 0.7, so the vault
+      // face reads between the arch piers with the twin towers
+      // flanking it. The bay stop looks at the south facade
+      // straight on at fit 0.85 with the passage south arch
+      // concealed (it stands in front of the central bay), so
+      // the brick panel reads flat with the gable above it. The
+      // towers stop frames both towers at fit 1.2 with the aim
+      // at y 0.28 (aiming low lifts the pair in the frame, so
+      // the garden foreground shrinks and the spires clear the
+      // card). The gable stop looks at the south face at fit
+      // 0.9, so the gable reads with the facade and the towers
+      // around it instead of filling the frame. The pavilion
+      // stop looks from the south east low at fit 0.7 (fit 1.4
+      // left the wing a stripe behind the garden plate; the low
+      // angle shows its south face against the garden), so the
+      // wing reads jutting out of the south facade into the
+      // garden.
+      // The interior stops look from above the opened shell
+      // (facades and roofs concealed, third floor slab
+      // concealed): the gallery stop looks down the central
+      // axis at fit 1.9 (fit 2.6 left the 2.24-long strip a
+      // thin line in a small building), so the orange strip
+      // reads with the halls at both ends; the Night Watch stop
+      // looks from the south east at fit 0.7 with the aim at
+      // y 0.14 (aiming low lifts the hall clear of the tour
+      // card at 1280, where the old aim y 0.2 put its base
+      // behind the card). The library stop looks from the north
+      // west at fit 0.95 and low (dir y 0.18), so the tower
+      // reads jutting out of the north facade against the sky
+      // instead of blending with the roof.
+      if(pilot?.slug==='rijksmuseum'&&focusPart){
+       const fl=focusPart.name.toLowerCase();
+       const rkFit=(f:number)=>Math.max(.07,f/(2*Math.tan(halfFov))*1.35);
+       if(fl==='passage vault'){dir=new T.Vector3(0.12,0.1,1).normalize();distance=rkFit(0.7);aim=new T.Vector3(0,0.12,0);}
+       else if(fl==='south bay 5'){dir=new T.Vector3(0.08,0.15,1).normalize();distance=rkFit(0.85);aim=new T.Vector3(0,0.2,0.19);}
+       else if(fl==='west twin tower spire'){dir=new T.Vector3(0.15,0.18,1).normalize();distance=rkFit(1.2);aim=new T.Vector3(0,0.28,0);}
+       else if(fl==='decorative gable 3'){dir=new T.Vector3(0.1,0.28,1).normalize();distance=rkFit(0.9);aim=new T.Vector3(-0.19,0.4,0.19);}
+       else if(fl==='asian pavilion'){dir=new T.Vector3(0.55,0.12,1).normalize();distance=rkFit(0.7);aim=new T.Vector3(0.64,0.05,0.42);}
+       else if(fl==='gallery of honour'){dir=new T.Vector3(0.3,0.85,0.6).normalize();distance=rkFit(1.9);aim=new T.Vector3(0,0.17,0);}
+       else if(fl==='night watch hall'){dir=new T.Vector3(0.5,0.8,1).normalize();distance=rkFit(0.7);aim=new T.Vector3(1.02,0.14,0);}
+       else if(fl==='library tower'){dir=new T.Vector3(-0.55,0.12,-1).normalize();distance=rkFit(0.7);aim=new T.Vector3(-1.05,0.4,-0.3);}
+      }
       controls.maxDistance=Math.max(40,distance*2);
       controls.target.copy(aim);
       camera.position.copy(aim).addScaledVector(dir,distance);
@@ -1057,6 +1123,12 @@ export default function BuildingScene({atlas,state,onSelect,onProgress,onError,h
    // stops replaces it. Explode mode keeps the dots, anchored to
    // their parts, and the other pilots are untouched.
    const ggTour=(s.mode??'explode')==='tour'&&pilot?.slug==='golden-gate';
+   // Rijksmuseum tour: hide every hotspot dot at every stop, the
+   // same rule as the Golden Gate. The tour card already names the
+   // subject, and the framings are tight (fits 0.3 to 0.9 for most
+   // stops), so a neighboring stop's dot would float the way the
+   // Golden Gate anchorage and arch dots did at stops 5 and 6.
+   const rijksTour=(s.mode??'explode')==='tour'&&pilot?.slug==='rijksmuseum';
    const elTourHighlight=(s.mode??'explode')==='tour'&&(pilot?.slug==='el-castillo'||pilot?.slug==='burj-al-arab'||pilot?.slug==='golden-gate')?new Set(s.highlight??[]):null;
    hotspotDefs.forEach((h,k)=>{
     const i=hotspotIdx[k],dot=dots[k];
@@ -1064,6 +1136,7 @@ export default function BuildingScene({atlas,state,onSelect,onProgress,onError,h
     if(burjDeckStop&&burjDeckDot.test(h.part)){dot.hidden=true;if(openHotspot===k)closeHotspot();return;}
     if(elTourHighlight&&i>=0&&elTourHighlight.has(atlas.parts[i].id)){dot.hidden=true;if(openHotspot===k)closeHotspot();return;}
     if(ggTour){dot.hidden=true;if(openHotspot===k)closeHotspot();return;}
+    if(rijksTour){dot.hidden=true;if(openHotspot===k)closeHotspot();return;}
     if(i<0||!ready||data[i*4+3]<.5){dot.hidden=true;if(openHotspot===k)closeHotspot();return;}
     const b0=bounds[i].min,b1=bounds[i].max;
     // Golden Gate main cables: the usual anchor is the bbox centre

@@ -6,7 +6,7 @@
 // whose id is 'simple' (otherwise the first listed) is the default the viewer
 // loads. Variant blurbs use {parts} and {systems} placeholders so the counts
 // can never drift from the generated model data.
-import {readdirSync,readFileSync,writeFileSync} from 'node:fs';
+import {readFileSync,writeFileSync} from 'node:fs';
 
 const VARIANTS={
  'sagrada-familia':[
@@ -175,15 +175,24 @@ const VARIANTS={
   {id:'detailed',label:'Detailed',slug:'trump-tower-chicago',
    blurb:'Trump International Hotel and Tower in Chicago, 1,389 ft tall with its spire, completed in 2009. Explore {parts} named components across {systems} systems, from the three setbacks and the stainless steel facade to the hotel and residential floors, the concrete core, and the riverwalk.'},
  ],
+ 'rijksmuseum':[
+  {id:'simple',label:'Simple',slug:'rijksmuseum-simple',
+   blurb:'Pierre Cuypers\u2019s 1885 national museum in Amsterdam, in simplified schematic form. Explore {parts} named components across {systems} systems, from the red brick facades and the public passage through the middle to the twin towers and the Gallery of Honour on the second floor.'},
+  {id:'detailed',label:'Detailed',slug:'rijksmuseum',
+   blurb:'Pierre Cuypers\u2019s 1885 national museum in Amsterdam. Explore {parts} named components across {systems} systems, from the red brick Gothic-Renaissance facades around two atrium courts and the public passage through the middle to the twin towers, the Gallery of Honour on the second floor and the Night Watch at its end.'},
+ ],
 };
 
 const dir=new URL('../public/models/',import.meta.url);
 const readAtlas=(slug)=>JSON.parse(readFileSync(new URL(`${slug}/atlas.json`,dir),'utf8'));
-const variantSlugs=new Set(Object.values(VARIANTS).flat().map(v=>v.slug));
 const canonicalSlugs=new Set(Object.keys(VARIANTS));
-// Model directories that are non-canonical variant slugs stay out of the
-// building list; they are reachable through their building's variants.
-const slugs=readdirSync(dir,{withFileTypes:true}).filter(e=>e.isDirectory()).map(e=>e.name).filter(s=>!variantSlugs.has(s)||canonicalSlugs.has(s)).sort();
+// Only configured buildings are published. The model directory also
+// holds the 39 staged candidates (backed up in Oct 2026), and scanning
+// it would publish every one of them to the homepage: a directory
+// scan kept them out only while no unconfigured model existed. A
+// structure is published by adding it to VARIANTS above, the same
+// rule prune_staged enforces in dist.
+const slugs=[...canonicalSlugs].sort();
 
 const entries=slugs.map(slug=>{
  const configured=VARIANTS[slug];

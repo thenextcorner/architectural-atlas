@@ -1494,6 +1494,89 @@
   ]
  },
  {
+  "slug": "rijksmuseum",
+  "title": "Rijksmuseum",
+  "location": "Amsterdam, Netherlands",
+  "blurb": "Pierre Cuypers’s 1885 national museum in Amsterdam, in simplified schematic form. Explore 29 named components across 9 systems, from the red brick facades and the public passage through the middle to the twin towers and the Gallery of Honour on the second floor.",
+  "sourceUrls": [
+   {
+    "label": "Wikipedia: Rijksmuseum",
+    "url": "https://en.wikipedia.org/wiki/Rijksmuseum"
+   },
+   {
+    "label": "Rijksmuseum",
+    "url": "https://www.rijksmuseum.nl/en"
+   }
+  ],
+  "systems": [
+   {
+    "id": "facades",
+    "name": "Facades",
+    "color": "#a8442a"
+   },
+   {
+    "id": "passage",
+    "name": "Central passage",
+    "color": "#6a5a4a"
+   },
+   {
+    "id": "towers",
+    "name": "Towers",
+    "color": "#a8442a"
+   },
+   {
+    "id": "roofs",
+    "name": "Roofs",
+    "color": "#5a4a3a"
+   },
+   {
+    "id": "atriums",
+    "name": "Atriums",
+    "color": "#b8a888"
+   },
+   {
+    "id": "interiors",
+    "name": "Interiors",
+    "color": "#9a8a72"
+   },
+   {
+    "id": "floors",
+    "name": "Floor plates",
+    "color": "#b8a888"
+   },
+   {
+    "id": "decoration",
+    "name": "Decoration",
+    "color": "#8f8578"
+   },
+   {
+    "id": "wings",
+    "name": "Wings",
+    "color": "#7a8a7a"
+   }
+  ],
+  "partCount": 29,
+  "conceptCount": 29,
+  "variants": [
+   {
+    "id": "simple",
+    "label": "Simple",
+    "slug": "rijksmuseum-simple",
+    "parts": 29,
+    "systems": 9,
+    "blurb": "Pierre Cuypers’s 1885 national museum in Amsterdam, in simplified schematic form. Explore 29 named components across 9 systems, from the red brick facades and the public passage through the middle to the twin towers and the Gallery of Honour on the second floor."
+   },
+   {
+    "id": "detailed",
+    "label": "Detailed",
+    "slug": "rijksmuseum",
+    "parts": 113,
+    "systems": 10,
+    "blurb": "Pierre Cuypers’s 1885 national museum in Amsterdam. Explore 113 named components across 10 systems, from the red brick Gothic-Renaissance facades around two atrium courts and the public passage through the middle to the twin towers, the Gallery of Honour on the second floor and the Night Watch at its end."
+   }
+  ]
+ },
+ {
   "slug": "sagrada-familia",
   "title": "Sagrada Familia",
   "location": "Barcelona, Spain",

@@ -216,6 +216,22 @@ export default function Viewer({slug}:{slug:string}){
    else if(pilot.slug==='golden-gate'&&lower==='east main span cable'){setTourHighlight(atlas.parts.filter(p=>p.system==='main-cables').map(p=>p.id));setTourHighlightSector(null);}
    else if(pilot.slug==='golden-gate'&&lower==='fort point arch, east rib'){setTourHighlight(atlas.parts.filter(p=>/fort point arch/i.test(p.name)).map(p=>p.id));setTourHighlightSector(null);}
    else if(pilot.slug==='golden-gate'){setTourHighlight([part.id]);setTourHighlightSector(null);}
+   // Rijksmuseum pilot: the twin towers stop highlights both towers
+   // (the west spire is one small part of the pair; the subject is
+   // the twin towers framing the passage). The passage stop
+   // highlights the whole passage (vault plus both arches and the
+   // floor): the vault alone is a dark box inside the tunnel, in
+   // shadow, so its highlight barely shows, while the arches are
+   // lit and frame the tunnel entrance. The bay stop highlights
+   // all nine south bays: the central bay is pierced by the
+   // passage, so the single panel reads as a strip behind the
+   // arch, while the facade as a whole is the stop's subject
+   // (the card is about the brick facades). Every other stop
+   // highlights its own part.
+   else if(pilot.slug==='rijksmuseum'&&lower==='west twin tower spire'){setTourHighlight(atlas.parts.filter(p=>/twin tower/i.test(p.name)).map(p=>p.id));setTourHighlightSector(null);}
+   else if(pilot.slug==='rijksmuseum'&&lower==='passage vault'){setTourHighlight(atlas.parts.filter(p=>p.system==='passage').map(p=>p.id));setTourHighlightSector(null);}
+   else if(pilot.slug==='rijksmuseum'&&lower==='south bay 5'){setTourHighlight(atlas.parts.filter(p=>/south bay/i.test(p.name)).map(p=>p.id));setTourHighlightSector(null);}
+   else if(pilot.slug==='rijksmuseum'){setTourHighlight([part.id]);setTourHighlightSector(null);}
    else {setTourHighlight(null);setTourHighlightSector(null);}
   }
   else{setFocus(null);setTourHighlight(null);setTourHighlightSector(null);setState(s=>({...s,selected:[],isolate:false}));}
