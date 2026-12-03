@@ -619,6 +619,17 @@ export default function BuildingScene({atlas,state,onSelect,onProgress,onError,h
       else if(fl==='mast crown'){atlas.parts.forEach((p,i)=>{if(p.system==='mast')box.union(bounds[i].clone().translate(new T.Vector3(data[i*4],data[i*4+1],data[i*4+2])));});}
       else if(fl==='atrium floor'){atlas.parts.forEach((p,i)=>{if(p.system==='atrium')box.union(bounds[i].clone().translate(new T.Vector3(data[i*4],data[i*4+1],data[i*4+2])));});}
      }
+     // Golden Gate Bridge pilot: two stops frame a whole assembly, not
+     // one part. The towers stop frames the whole south tower (the leg
+     // section is one small part of it); the main cables stop frames
+     // the whole main-cables system (the east main span cable is one
+     // of ten cables and bundles). The focus part stays the single
+     // hotspot part, so the concealment still keys off it.
+     if(pilot?.slug==='golden-gate'&&focusPart){
+      const fl=focusPart.name.toLowerCase();
+      if(fl==='south tower west leg, lower tier section'){atlas.parts.forEach((p,i)=>{if(p.system==='south-tower')box.union(bounds[i].clone().translate(new T.Vector3(data[i*4],data[i*4+1],data[i*4+2])));});}
+      else if(fl==='east main span cable'){atlas.parts.forEach((p,i)=>{if(p.system==='main-cables')box.union(bounds[i].clone().translate(new T.Vector3(data[i*4],data[i*4+1],data[i*4+2])));});}
+     }
      if(!box.isEmpty()){
       const center=box.getCenter(new T.Vector3()),size=box.getSize(new T.Vector3());
       const halfFov=T.MathUtils.degToRad(camera.fov/2);
@@ -928,6 +939,45 @@ export default function BuildingScene({atlas,state,onSelect,onProgress,onError,h
        else if(fl==='helipad deck'){dir=new T.Vector3(-1,1.1,0.35).normalize();distance=baFit(1.65);aim=new T.Vector3(-0.46,1.57,0);}
        else if(fl==='mast crown'){dir=new T.Vector3(-1,0.2,0.3).normalize();distance=baFit(3.5);aim=new T.Vector3(0,1.4,0);}
       }
+      // Golden Gate Bridge pilot: per-stop framing, calibrated from the
+      // model geometry. The bridge runs along x (south tower at
+      // x -0.56, north tower at +0.56, 2.4 long against 0.21 tall),
+      // so the exterior stops look from the east side (+z), the
+      // postcard side, and the whole-bridge stop fits the 2.4 length
+      // at fit 1.4. The towers stop frames the whole south tower at
+      // fit 0.32 with the aim low (y 0.06), so the tower base lifts
+      // clear of the tour card: raising the aim moves the subject
+      // DOWN in the frame. The main cables stop frames the whole
+      // bridge at fit 1.4 with the aim below the bridge centre
+      // (y 0.07), so the deck clears the card and both cables arc
+      // above it. The chevrons stop looks at the tower's south face
+      // from the south (-x): the chevron plate is 0.001 thick in x,
+      // so its face is normal to x, and from the east it would read
+      // edge-on as a line; at fit 0.08 the ornament fills the frame
+      // with the portal strut behind it. The fender stop looks low
+      // from the east at fit 0.2, so the ring reads as an ellipse at
+      // the tower base with the pier behind it. The Fort Point arch
+      // stop looks from the east at fit 0.25, so the arch reads under
+      // the south approach viaduct. The anchorage stop looks from
+      // the east at fit 0.15, so the concrete block reads with the
+      // side-span cable running into it. The light standards stop
+      // looks down at the deck from the east at fit 0.4, so the
+      // standards near mid-span read as a row of small orange posts
+      // along the dark deck edge. There is no water plane in this
+      // model, so no low stop needs the water hidden (the Burj Al
+      // Arab bridge and foundations stops hid the Gulf water for
+      // exactly that reason).
+      if(pilot?.slug==='golden-gate'&&focusPart){
+       const fl=focusPart.name.toLowerCase();
+       const ggFit=(f:number)=>Math.max(.07,f/(2*Math.tan(halfFov))*1.35);
+       if(fl==='south tower west leg, lower tier section'){dir=new T.Vector3(0.2,0.15,1).normalize();distance=ggFit(0.32);aim=new T.Vector3(-0.56,0.06,0);}
+       else if(fl==='east main span cable'){dir=new T.Vector3(0.2,0.15,1).normalize();distance=ggFit(1.4);aim=new T.Vector3(0,0.07,0);}
+       else if(fl==='south tower chevron ornament, level 1'){dir=new T.Vector3(-1,0.1,0.15).normalize();distance=ggFit(0.08);aim=new T.Vector3(-0.565,0.094,0);}
+       else if(fl==='south tower fender, base ring'){dir=new T.Vector3(0.3,0.25,1).normalize();distance=ggFit(0.2);aim=new T.Vector3(-0.56,0.02,0);}
+       else if(fl==='fort point arch, east rib'){dir=new T.Vector3(0.2,0.2,1).normalize();distance=ggFit(0.25);aim=new T.Vector3(-0.95,0.06,0);}
+       else if(fl==='south anchorage main block'){dir=new T.Vector3(0.3,0.2,1).normalize();distance=ggFit(0.15);aim=new T.Vector3(-0.88,0.068,0);}
+       else if(fl==='art deco light standards, suspended span'){dir=new T.Vector3(0.2,0.35,1).normalize();distance=ggFit(0.4);aim=new T.Vector3(0,0.08,0);}
+      }
       controls.maxDistance=Math.max(40,distance*2);
       controls.target.copy(aim);
       camera.position.copy(aim).addScaledVector(dir,distance);
@@ -973,15 +1023,15 @@ export default function BuildingScene({atlas,state,onSelect,onProgress,onError,h
    const focusPartName=s.focus?atlas.parts.find(q=>s.focus!.ids.includes(q.id))?.name.toLowerCase()??'':'';
    const burjDeckStop=pilot?.slug==='burj-khalifa'&&(s.mode??'explode')==='tour'&&(focusPartName==='at.mosphere restaurant'||focusPartName==='observation deck, level 124'||focusPartName==='at the top sky, level 148');
    const burjDeckDot=/at\.mosphere restaurant|observation deck, level 124|at the top sky, level 148|the lounge observatory|double-deck observation elevators/i;
-   // El Castillo and Burj Al Arab tours: hide the current stop's own
+   // El Castillo, Burj Al Arab and Golden Gate tours: hide the current stop's own
    // hotspot dots, so no dot covers a small subject (the serpent
    // heads, the jaguar and the bone rows are all smaller than a dot
    // with its ping ring; the Burj Al Arab mast crown and helipad deck
-   // are the same size). The highlight set is the stop's subject, so
+   // are the same size; the Golden Gate chevron is 0.022 wide). The highlight set is the stop's subject, so
    // a dot on any highlighted part hides. The other stops' dots stay
    // as context, and the dots return in Explode mode and at the other
    // tour stops, and the other pilots are untouched.
-   const elTourHighlight=(s.mode??'explode')==='tour'&&(pilot?.slug==='el-castillo'||pilot?.slug==='burj-al-arab')?new Set(s.highlight??[]):null;
+   const elTourHighlight=(s.mode??'explode')==='tour'&&(pilot?.slug==='el-castillo'||pilot?.slug==='burj-al-arab'||pilot?.slug==='golden-gate')?new Set(s.highlight??[]):null;
    hotspotDefs.forEach((h,k)=>{
     const i=hotspotIdx[k],dot=dots[k];
     if((s.mode??'explode')==='floors'){dot.hidden=true;if(openHotspot===k)closeHotspot();return;}

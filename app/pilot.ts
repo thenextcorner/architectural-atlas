@@ -4,10 +4,12 @@ import {EMPIRE_STATE_LAYERS, EMPIRE_STATE_TOUR, empireStateLayer, EMPIRE_STATE_F
 import {BURJ_KHALIFA_LAYERS, BURJ_KHALIFA_TOUR, burjKhalifaLayer, BURJ_KHALIFA_FLOOR_GAP, BURJ_KHALIFA_LAYER_TOPS, burjKhalifaConcealedSystems, burjKhalifaConcealedParts, burjKhalifaGhostedParts} from './burj-khalifa-pilot';
 import {EL_CASTILLO_LAYERS, EL_CASTILLO_TOUR, elCastilloLayer, EL_CASTILLO_FLOOR_GAP, EL_CASTILLO_LAYER_TOPS, elCastilloConcealedSystems, elCastilloConcealedParts, elCastilloGhostedParts, elCastilloFloorsHiddenParts} from './el-castillo-pilot';
 import {BURJ_AL_ARAB_LAYERS, BURJ_AL_ARAB_TOUR, burjAlArabLayer, BURJ_AL_ARAB_FLOOR_GAP, BURJ_AL_ARAB_LAYER_TOPS, burjAlArabConcealedSystems, burjAlArabConcealedParts, burjAlArabGhostedParts, burjAlArabFloorsHiddenParts} from './burj-al-arab-pilot';
+import {GOLDEN_GATE_LAYERS, GOLDEN_GATE_TOUR, goldenGateLayer, GOLDEN_GATE_FLOOR_GAP, GOLDEN_GATE_LAYER_TOPS, goldenGateConcealedSystems, goldenGateConcealedParts, goldenGateGhostedParts, goldenGateFloorsHiddenParts} from './golden-gate-pilot';
 
 /** A building with Floors and Tour modes. The Colosseum was the first
  * pilot; the Empire State Building is the second; the Burj Khalifa is
- * the third; El Castillo is the fourth; Burj Al Arab is the fifth. Every other building has no pilot and keeps Explode only. */
+ * the third; El Castillo is the fourth; Burj Al Arab is the fifth; the
+ * Golden Gate Bridge is the sixth. Every other building has no pilot and keeps Explode only. */
 export interface PilotLayer {
   name: string;
   label: string;
@@ -154,12 +156,30 @@ const BURJ_AL_ARAB_PILOT: Pilot = {
   floorsExtent: (a) => Math.sqrt(Math.max(0, Math.min(1, a))),
 };
 
+const GOLDEN_GATE_PILOT: Pilot = {
+  slug: 'golden-gate',
+  layers: GOLDEN_GATE_LAYERS,
+  tour: GOLDEN_GATE_TOUR,
+  floorGap: GOLDEN_GATE_FLOOR_GAP,
+  layerOf: goldenGateLayer,
+  floorsHiddenSystems: [],
+  floorsHiddenParts: goldenGateFloorsHiddenParts(),
+  concealedSystems: goldenGateConcealedSystems,
+  concealedParts: goldenGateConcealedParts,
+  ghostedParts: goldenGateGhostedParts,
+  layerTops: GOLDEN_GATE_LAYER_TOPS,
+  floorsAim: {base: 0.05, slope: 0.3},
+  floorsReservedH: 320,
+  floorsExtent: (a) => Math.sqrt(Math.max(0, Math.min(1, a))),
+};
+
 const PILOTS: Record<string, Pilot> = {
   colosseum: COLOSSEUM_PILOT,
   'empire-state': EMPIRE_STATE_PILOT,
   'burj-khalifa': BURJ_KHALIFA_PILOT,
   'el-castillo': EL_CASTILLO_PILOT,
   'burj-al-arab': BURJ_AL_ARAB_PILOT,
+  'golden-gate': GOLDEN_GATE_PILOT,
 };
 
 export function getPilot(slug: string): Pilot | null {

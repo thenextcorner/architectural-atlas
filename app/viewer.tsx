@@ -195,6 +195,23 @@ export default function Viewer({slug}:{slug:string}){
    else if(pilot.slug==='burj-al-arab'&&lower==='al muntaha restaurant'){setTourHighlight(atlas.parts.filter(p=>/al muntaha/i.test(p.name)).map(p=>p.id));setTourHighlightSector(null);}
    else if(pilot.slug==='burj-al-arab'&&lower==='helipad deck'){setTourHighlight(atlas.parts.filter(p=>/helipad (deck|cantilever truss|safety rim)/i.test(p.name)).map(p=>p.id));setTourHighlightSector(null);}
    else if(pilot.slug==='burj-al-arab'){setTourHighlight([part.id]);setTourHighlightSector(null);}
+   // Golden Gate Bridge pilot: the towers stop highlights the whole
+   // south tower (the leg section is one small part of it), the main
+   // cables stop highlights the whole main-cables system (the east
+   // main span cable is one of ten cables and bundles; the subject
+   // is the cable system, not one strand), and the Fort Point arch
+   // stop highlights the five arch parts (both ribs, both hangers
+   // and the cross bracing: the east rib alone is a 0.001-thick
+   // line). Every other stop highlights its own part. One caution
+   // carried from the other pilots: the bridge is International
+   // Orange throughout, so the vivid-orange highlight reads
+   // against the brick-red steel as a brighter orange, not as the
+   // stark orange-on-white of the Burj Al Arab stops; the framing
+   // and the card carry as much of the read as the highlight does.
+   else if(pilot.slug==='golden-gate'&&lower==='south tower west leg, lower tier section'){setTourHighlight(atlas.parts.filter(p=>p.system==='south-tower').map(p=>p.id));setTourHighlightSector(null);}
+   else if(pilot.slug==='golden-gate'&&lower==='east main span cable'){setTourHighlight(atlas.parts.filter(p=>p.system==='main-cables').map(p=>p.id));setTourHighlightSector(null);}
+   else if(pilot.slug==='golden-gate'&&lower==='fort point arch, east rib'){setTourHighlight(atlas.parts.filter(p=>/fort point arch/i.test(p.name)).map(p=>p.id));setTourHighlightSector(null);}
+   else if(pilot.slug==='golden-gate'){setTourHighlight([part.id]);setTourHighlightSector(null);}
    else {setTourHighlight(null);setTourHighlightSector(null);}
   }
   else{setFocus(null);setTourHighlight(null);setTourHighlightSector(null);setState(s=>({...s,selected:[],isolate:false}));}
