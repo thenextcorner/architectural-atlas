@@ -68,11 +68,18 @@ export default function BuildingScene({atlas,state,onSelect,onProgress,onError,h
   // Round 7: stop-scoped tour emphasis. A second per-part texture, like
   // the selection texture, but with its own saturated amber and a near
   // full mix, so the highlighted subject reads under the bright studio
-  // lights. The selection tint (pale teal, 0.75 mix) washes to almost
-  // white: the arena floor stop's focus quadrant renders pale grey, not
-  // teal, and a tiny white box on a white podium stays invisible. The
-  // viewer sets the ids per tour stop; the texture is cleared whenever
-  // the tour moves on or exits, and the poster capture zeroes it.
+  // lights. The selection tint was pale teal (0.42, 0.85, 0.78) at a
+  // 0.75 mix and washed to almost white: on International Orange red
+  // the selected leg rendered pale mint-green (219, 230, 227), and a
+  // tiny white box on a white podium stayed invisible. Deepened Dec
+  // 2026 to (0.02, 0.50, 0.46) at a 0.9 mix: the deeper colour alone
+  // still left the leg pale mint (166, 202, 197), because the 0.75
+  // mix kept a quarter of the bright lit base; at 0.9 it was still
+  // pale aqua (156, 207, 202). The mix is now 1.0: the selected part
+  // renders in the deep teal itself, so the selection reads as teal
+  // on red steel and on pale stone alike. The viewer sets the ids per
+  // tour stop; the texture is cleared whenever the tour moves on or
+  // exits, and the poster capture zeroes it.
   const highlightData=new Uint8Array(width*4),highlightTexture=new T.DataTexture(highlightData,width,1);highlightTexture.needsUpdate=true;
   // Burj Khalifa deck stops: ghosting, DISABLED. The parts that would
   // render as a translucent shell instead of being hidden are marked
@@ -264,7 +271,7 @@ export default function BuildingScene({atlas,state,onSelect,onProgress,onError,h
     shader.vertexShader=shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvec2 stateUv = vec2((partIndex + 0.5) / stateWidth, 0.5); vec4 state = texture2D(partState, stateUv); transformed += state.xyz; partVisible = state.w; partSelected = texture2D(selectionState, stateUv).r; partHighlight = texture2D(highlightState, stateUv).r; partGhost = (state.w > 1.5) ? 1.0 : 0.0; stonePos = (modelMatrix * vec4(transformed, 1.0)).xyz; vLocalPos = position;');
     shader.fragmentShader='uniform float stoneNoise; uniform vec3 highlightColor; uniform vec3 highlightSRGB; uniform vec4 highlightSector; varying float partVisible; varying float partSelected; varying float partHighlight; varying float partGhost; varying vec3 stonePos; varying vec3 vLocalPos;\nfloat stoneHash(vec3 p){ p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }\nfloat stoneNoise3(vec3 p){ vec3 i = floor(p); vec3 f = fract(p); f = f * f * (3.0 - 2.0 * f); float n000 = stoneHash(i); float n100 = stoneHash(i + vec3(1.0,0.0,0.0)); float n010 = stoneHash(i + vec3(0.0,1.0,0.0)); float n110 = stoneHash(i + vec3(1.0,1.0,0.0)); float n001 = stoneHash(i + vec3(0.0,0.0,1.0)); float n101 = stoneHash(i + vec3(1.0,0.0,1.0)); float n011 = stoneHash(i + vec3(0.0,1.0,1.0)); float n111 = stoneHash(i + vec3(1.0,1.0,1.0)); return mix(mix(mix(n000,n100,f.x),mix(n010,n110,f.x),f.y),mix(mix(n001,n101,f.x),mix(n011,n111,f.x),f.y),f.z); }\n'+shader.fragmentShader;
     shader.fragmentShader=shader.fragmentShader.replace('#include <clipping_planes_fragment>','#include <clipping_planes_fragment>\nif (partVisible < 0.5) discard;');
-    shader.fragmentShader=shader.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\ndiffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.42, 0.85, 0.78), partSelected * 0.75);\nfloat hlMask = partHighlight;\nif (highlightSector.z > 0.5) { float hlAng = atan(vLocalPos.z, vLocalPos.x); float hlD = abs(mod(hlAng - highlightSector.x + 3.14159265, 6.28318531) - 3.14159265); hlMask *= 1.0 - smoothstep(highlightSector.y - 0.03, highlightSector.y + 0.03, hlD); }\ndiffuseColor.rgb = mix(diffuseColor.rgb, highlightColor, hlMask * 0.9);\ndiffuseColor.rgb *= 1.0 + stoneNoise * ((stoneNoise3(stonePos * 26.0) - 0.5) * 0.10 + (stoneNoise3(stonePos * 90.0) - 0.5) * 0.05);\n// Ghost shell: a translucent slate-tinted envelope (alpha 0.20) so the tower reads continuous while the slab inside still shows through. The tint matters: a white shell at 0.20 over the near-white clear colour would be invisible, and the stack would read as broken again.\ndiffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.52, 0.60, 0.68), partGhost * 0.5);\ndiffuseColor.a = mix(1.0, 0.20, partGhost);');
+    shader.fragmentShader=shader.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\ndiffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.02, 0.50, 0.46), partSelected * 1.0);\nfloat hlMask = partHighlight;\nif (highlightSector.z > 0.5) { float hlAng = atan(vLocalPos.z, vLocalPos.x); float hlD = abs(mod(hlAng - highlightSector.x + 3.14159265, 6.28318531) - 3.14159265); hlMask *= 1.0 - smoothstep(highlightSector.y - 0.03, highlightSector.y + 0.03, hlD); }\ndiffuseColor.rgb = mix(diffuseColor.rgb, highlightColor, hlMask * 0.9);\ndiffuseColor.rgb *= 1.0 + stoneNoise * ((stoneNoise3(stonePos * 26.0) - 0.5) * 0.10 + (stoneNoise3(stonePos * 90.0) - 0.5) * 0.05);\n// Ghost shell: a translucent slate-tinted envelope (alpha 0.20) so the tower reads continuous while the slab inside still shows through. The tint matters: a white shell at 0.20 over the near-white clear colour would be invisible, and the stack would read as broken again.\ndiffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.52, 0.60, 0.68), partGhost * 0.5);\ndiffuseColor.a = mix(1.0, 0.20, partGhost);');
     // Round 8: the highlight's final colour is set here, after tone
     // mapping and the sRGB conversion, so a white roof under the key
     // light reads the same deep orange as a dark hypogeum wall. The
@@ -961,12 +968,17 @@ export default function BuildingScene({atlas,state,onSelect,onProgress,onError,h
       // the south approach viaduct. The anchorage stop looks from
       // the east at fit 0.15, so the concrete block reads with the
       // side-span cable running into it. The light standards stop
-      // looks down at the deck from the east at fit 0.4, so the
-      // standards near mid-span read as a row of small orange posts
-      // along the dark deck edge. There is no water plane in this
-      // model, so no low stop needs the water hidden (the Burj Al
-      // Arab bridge and foundations stops hid the Gulf water for
-      // exactly that reason).
+      // looks down at the deck from the east at fit 0.1, a genuine
+      // close shot on the standards near mid-span: the standards
+      // part spans the whole 1.9-unit suspended span and is only
+      // 0.008 tall, so at the old fit 0.4 the row filled the frame
+      // and each post was a 1-pixel tick, invisible at normal zoom
+      // and indistinguishable from the red steelwork; at fit 0.1
+      // the posts near mid-span read as distinct orange posts along
+      // the dark deck edge, with the marker on a standard. There is
+      // no water plane in this model, so no low stop needs the water
+      // hidden (the Burj Al Arab bridge and foundations stops hid
+      // the Gulf water for exactly that reason).
       if(pilot?.slug==='golden-gate'&&focusPart){
        const fl=focusPart.name.toLowerCase();
        const ggFit=(f:number)=>Math.max(.07,f/(2*Math.tan(halfFov))*1.35);
@@ -976,7 +988,7 @@ export default function BuildingScene({atlas,state,onSelect,onProgress,onError,h
        else if(fl==='south tower fender, base ring'){dir=new T.Vector3(0.3,0.25,1).normalize();distance=ggFit(0.2);aim=new T.Vector3(-0.56,0.02,0);}
        else if(fl==='fort point arch, east rib'){dir=new T.Vector3(0.2,0.2,1).normalize();distance=ggFit(0.25);aim=new T.Vector3(-0.95,0.06,0);}
        else if(fl==='south anchorage main block'){dir=new T.Vector3(0.3,0.2,1).normalize();distance=ggFit(0.15);aim=new T.Vector3(-0.88,0.068,0);}
-       else if(fl==='art deco light standards, suspended span'){dir=new T.Vector3(0.2,0.35,1).normalize();distance=ggFit(0.4);aim=new T.Vector3(0,0.08,0);}
+       else if(fl==='art deco light standards, suspended span'){dir=new T.Vector3(0.2,0.35,1).normalize();distance=ggFit(0.1);aim=new T.Vector3(0,0.08,0);}
       }
       controls.maxDistance=Math.max(40,distance*2);
       controls.target.copy(aim);
@@ -1031,12 +1043,21 @@ export default function BuildingScene({atlas,state,onSelect,onProgress,onError,h
    // a dot on any highlighted part hides. The other stops' dots stay
    // as context, and the dots return in Explode mode and at the other
    // tour stops, and the other pilots are untouched.
+   // Golden Gate light standards stop: the framing is a close
+   // deck-level shot at fit 0.1, so every other hotspot's anchor
+   // (part top plus 0.03) lands off-screen or floats in empty sky
+   // above the deck: the movable median barrier's dot sat at
+   // (960, 301) in mid-air, 0.03 above a hairline barrier. Hide all
+   // dots at this stop; the highlight and the card already point at
+   // the subject.
+   const ggStandardsStop=(s.mode??'explode')==='tour'&&pilot?.slug==='golden-gate'&&focusPartName==='art deco light standards, suspended span';
    const elTourHighlight=(s.mode??'explode')==='tour'&&(pilot?.slug==='el-castillo'||pilot?.slug==='burj-al-arab'||pilot?.slug==='golden-gate')?new Set(s.highlight??[]):null;
    hotspotDefs.forEach((h,k)=>{
     const i=hotspotIdx[k],dot=dots[k];
     if((s.mode??'explode')==='floors'){dot.hidden=true;if(openHotspot===k)closeHotspot();return;}
     if(burjDeckStop&&burjDeckDot.test(h.part)){dot.hidden=true;if(openHotspot===k)closeHotspot();return;}
     if(elTourHighlight&&i>=0&&elTourHighlight.has(atlas.parts[i].id)){dot.hidden=true;if(openHotspot===k)closeHotspot();return;}
+    if(ggStandardsStop){dot.hidden=true;if(openHotspot===k)closeHotspot();return;}
     if(i<0||!ready||data[i*4+3]<.5){dot.hidden=true;if(openHotspot===k)closeHotspot();return;}
     const b0=bounds[i].min,b1=bounds[i].max;
     projected.set((b0.x+b1.x)/2+data[i*4],b1.y+data[i*4+1]+.03,(b0.z+b1.z)/2+data[i*4+2]).project(camera);
