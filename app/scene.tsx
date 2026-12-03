@@ -874,11 +874,18 @@ export default function BuildingScene({atlas,state,onSelect,onProgress,onError,h
       // side the 0.16-unit projection reads as a horizontal orange
       // bar jutting from the tower face, the Skyview Bar at its
       // inner end and the mast leg rising behind it, with the mast
-      // tip in frame. The helipad stop stays at the mid fit (1.2)
-      // from the front-above, not the close fit (0.8) that put the
-      // camera inside the structure envelope with the mast legs
-      // crossing the frame: the close shot suits the pad, which is
-      // the subject there. The mast stop pulls back to fit 3.5
+      // tip in frame. The helipad stop looks from steep front-above
+      // (about 46 degrees, fit 1.65), not the low front-above fit 1.2:
+      // the pad is a thin horizontal disc (0.012 thick, 0.165 across)
+      // at y 1.57, and at the old 16 degree elevation it read
+      // edge-on as a sliver, so only the truss below it read and the
+      // pad itself was largely hidden behind the tower and the sail
+      // facade. The steep view makes the disc read as an orange
+      // ellipse above its truss, the same steep top-down framing
+      // that fixed the Burj Khalifa deck stops (their plates read
+      // as discs at about 50 degrees instead of stripes). The
+      // wider fit keeps the mast tip in frame (it cropped at fit
+      // 1.2) with the pad clear of the tour card. The mast stop pulls back to fit 3.5
       // with the aim at the crown (y 1.4), so the mast fills the
       // middle with the crown and the upper building below it for
       // context and the base clear of the card. Raising the aim moves
@@ -918,7 +925,7 @@ export default function BuildingScene({atlas,state,onSelect,onProgress,onError,h
        else if(fl==='atrium floor'){dir=new T.Vector3(-1,0.25,0).normalize();distance=baFit(3.0);aim=new T.Vector3(0,0.7,0);}
        else if(fl==='biggest truss'){dir=new T.Vector3(-0.5,0.25,-1).normalize();distance=baFit(3.2);aim=new T.Vector3(0,0.55,0);}
        else if(fl==='al muntaha restaurant'){dir=new T.Vector3(-0.3,0.2,1).normalize();distance=baFit(2.0);aim=new T.Vector3(-0.41,1.45,0);}
-       else if(fl==='helipad deck'){dir=new T.Vector3(-1,0.3,0.35).normalize();distance=baFit(1.2);aim=new T.Vector3(-0.46,1.57,0);}
+       else if(fl==='helipad deck'){dir=new T.Vector3(-1,1.1,0.35).normalize();distance=baFit(1.65);aim=new T.Vector3(-0.46,1.57,0);}
        else if(fl==='mast crown'){dir=new T.Vector3(-1,0.2,0.3).normalize();distance=baFit(3.5);aim=new T.Vector3(0,1.4,0);}
       }
       controls.maxDistance=Math.max(40,distance*2);
