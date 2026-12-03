@@ -34,6 +34,10 @@ export default function Viewer({slug}:{slug:string}){
  // .story-fab, hidden on phones. The dock row below reuses them exactly
  // by clicking the hidden button, so the dialog wiring stays in one place.
  const openStoryDialog=(id:string)=>()=>{document.getElementById(id)?.click();};
+ // Whether this page has that cluster: Simple variant shells have none,
+ // so their footer stays at the corner; story pages pull the footer
+ // clear of the cluster (see the has-fab rule in globals.css).
+ const hasStoryFab=useMemo(()=>{try{return !!document.getElementById('storyBtn');}catch{return false;}},[]);
  const [mode,setMode]=useState<ViewerMode>('explode');
  const [tour,setTour]=useState<{step:number;fromVariant:string|null}|null>(null);
  const [focus,setFocus]=useState<{ids:string[];key:number}|null>(null);
@@ -319,7 +323,7 @@ export default function Viewer({slug}:{slug:string}){
  // exiting it restores Simple (light chrome). It used to be added by the
  // scene and never removed, so the dark chrome leaked past the tour.
  const darkStage=atlas?isDarkStage(atlas):false;
- const mainClass=(isPilot?(posterStage?'studio pilot poster-stage':'studio pilot'):'studio')+(darkStage?' dark-stage':'')+(tour?' tour-active':'');
+ const mainClass=(isPilot?(posterStage?'studio pilot poster-stage':'studio pilot'):'studio')+(darkStage?' dark-stage':'')+(tour?' tour-active':'')+(hasStoryFab?' has-fab':'');
  return <main className={mainClass}>
   {atlas&&<BuildingScene atlas={atlas} hotspots={hotspots} pilot={pilot} state={{...state,mode:isPilot?mode:undefined,poster:isPilot&&posterStage,scaleFigures:isPilot&&scaleFigures,focus:tour?focus:null,highlight:tour?tourHighlight:null,highlightSector:tour?tourHighlightSector:null,inspectorOpen:details&&selectedParts.length>0}} captureRef={captureRef} onSelect={tour?()=>{}:choosePart} onProgress={n=>{setProgress(n);if(n===100)setError('');}} onError={setError}/>}
   <div className="vignette"/>

@@ -78,10 +78,10 @@ BONUS_POSTERS = {
 
 STORY_CSS = """
 .story-fab{position:fixed;right:18px;bottom:18px;z-index:60;display:flex;gap:10px}
-.story-btn{display:inline-flex;align-items:center;gap:8px;padding:13px 22px;border:0;border-radius:999px;background:#20242b;color:#fff;font-size:15px;font-weight:700;letter-spacing:.2px;cursor:pointer;box-shadow:0 6px 22px rgba(0,0,0,.4);animation:fab-in .55s cubic-bezier(.2,.9,.3,1.2) backwards}
-.story-btn:nth-child(2){animation-delay:.12s}
-.story-btn:nth-child(3){animation-delay:.24s}
-.story-btn:hover{background:#3a424c;transform:translateY(-1px)}
+.story-fab button.story-btn{display:inline-flex;align-items:center;gap:8px;padding:13px 22px;border:1px solid rgba(255,255,255,.28);border-radius:999px;background:#20242b;color:#fff;font-size:15px;font-weight:700;letter-spacing:.2px;cursor:pointer;box-shadow:0 6px 22px rgba(0,0,0,.4);animation:fab-in .55s cubic-bezier(.2,.9,.3,1.2) backwards}
+.story-fab button.story-btn:nth-child(2){animation-delay:.12s}
+.story-fab button.story-btn:nth-child(3){animation-delay:.24s}
+.story-fab button.story-btn:hover{background:#3a424c;transform:translateY(-1px)}
 .story-btn svg{flex:none}
 @keyframes fab-in{0%{transform:translateY(16px) scale(.9);opacity:0}100%{transform:translateY(0) scale(1);opacity:1}}
 .story-dialog{border:0;border-radius:16px;padding:0;max-width:700px;width:calc(100vw - 48px);max-height:calc(100vh - 80px)}
