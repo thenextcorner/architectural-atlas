@@ -223,14 +223,17 @@ export default function Viewer({slug}:{slug:string}){
    // floor): the vault alone is a dark box inside the tunnel, in
    // shadow, so its highlight barely shows, while the arches are
    // lit and frame the tunnel entrance. The bay stop highlights
-   // all nine south bays: the central bay is pierced by the
-   // passage, so the single panel reads as a strip behind the
-   // arch, while the facade as a whole is the stop's subject
-   // (the card is about the brick facades). Every other stop
-   // highlights its own part.
+   // all nine south bays plus the two stone bands: the central
+   // bay is pierced by the passage, so the single panel reads
+   // as a strip behind the arch, while the facade as a whole is
+   // the stop's subject (the card is about the brick facades).
+   // The bay faces are large flat quads whose highlight does
+   // not read in the assembled view, while the bands do tint,
+   // so the bands carry the orange as two strips framing the
+   // bays. Every other stop highlights its own part.
    else if(pilot.slug==='rijksmuseum'&&lower==='west twin tower spire'){setTourHighlight(atlas.parts.filter(p=>/twin tower/i.test(p.name)).map(p=>p.id));setTourHighlightSector(null);}
    else if(pilot.slug==='rijksmuseum'&&lower==='passage vault'){setTourHighlight(atlas.parts.filter(p=>p.system==='passage').map(p=>p.id));setTourHighlightSector(null);}
-   else if(pilot.slug==='rijksmuseum'&&lower==='south bay 5'){setTourHighlight(atlas.parts.filter(p=>/south bay/i.test(p.name)).map(p=>p.id));setTourHighlightSector(null);}
+   else if(pilot.slug==='rijksmuseum'&&lower==='south bay 5'){setTourHighlight(atlas.parts.filter(p=>/south bay/i.test(p.name)||/stone band/i.test(p.name)).map(p=>p.id));setTourHighlightSector(null);}
    else if(pilot.slug==='rijksmuseum'){setTourHighlight([part.id]);setTourHighlightSector(null);}
    else {setTourHighlight(null);setTourHighlightSector(null);}
   }

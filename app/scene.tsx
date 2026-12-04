@@ -328,7 +328,7 @@ export default function BuildingScene({atlas,state,onSelect,onProgress,onError,h
    const fitDistance=Math.max(modelSize.y,modelSize.x/(availW/availH),modelSize.z)/(2*Math.tan(halfFov));
    const normalDistance=Math.max(mobile?4.5:2.5,fitDistance*1.3);
    const reservedHeight=mobile?350:(floorsMode?(pilot?.floorsReservedH??430):270);const availableAspect=Math.max(.35,(el.clientWidth-(mobile?40:340))/Math.max(160,el.clientHeight-reservedHeight));const atlasDistance=Math.max(packingHeight,packingWidth/availableAspect)/(2*Math.tan(halfFov))*(el.clientHeight/Math.max(160,el.clientHeight-reservedHeight))*1.08;
-   const distance=T.MathUtils.lerp(normalDistance,Math.max(.2,atlasDistance),extent);if(extent>.8)view='front';
+   let distance=T.MathUtils.lerp(normalDistance,Math.max(.2,atlasDistance),extent);if(extent>.8)view='front';
    // Round 5: in Floors mode the camera looks down at the stack from
    // above, so each layer's top surface reads, including the arena sand
    // and the contact shadow on it. The standard near-level directions
@@ -354,6 +354,31 @@ export default function BuildingScene({atlas,state,onSelect,onProgress,onError,h
    // distance, and the extra bottom reserve shrinks it a little more.
    const liftCenter=(latest.current.mode==='floors')?floorGap*(layerCount-1)*amount/2:0;
    const targetY=modelCenter.y+liftCenter-((latest.current.mode==='floors')?(pilot?.floorsAim?.base??0.28)+(pilot?.floorsAim?.slope??0.38)*amount:0);
+   // Rijksmuseum first-load framing: the generic fit sizes the model
+   // against the reserved aspect while the camera renders at full
+   // aspect, and measures from the model centre while the near garden
+   // is closer to the camera, so the building runs off the left and
+   // right edges on first load and after Reset. Pull the camera back
+   // until all eight model-box corners project inside a 0.92 margin.
+   // This only ever pulls back, and it is gated to the Rijksmuseum
+   // outside Floors mode, so the other pilots and the Floors stack
+   // are untouched.
+   if(pilot?.slug==='rijksmuseum'&&!floorsMode&&extent<0.5){
+    const target=new T.Vector3(extent>.1&&el.clientWidth>767?-packingWidth*.12:0,targetY,0);
+    const proj=new T.Vector3();
+    for(let iter=0;iter<8;iter++){
+     camera.position.copy(target).addScaledVector(direction,distance);
+     camera.lookAt(target);
+     camera.updateMatrixWorld();
+     let worst=1;
+     for(let c=0;c<8;c++){
+      proj.set(modelCenter.x+((c&1)?1:-1)*modelSize.x/2,modelCenter.y+((c&2)?1:-1)*modelSize.y/2,modelCenter.z+((c&4)?1:-1)*modelSize.z/2).project(camera);
+      worst=Math.max(worst,Math.abs(proj.x)/0.92,Math.abs(proj.y)/0.92);
+     }
+     if(worst<=1)break;
+     distance*=worst;
+    }
+   }
    controls.target.set(extent>.1&&el.clientWidth>767?-packingWidth*.12:0,targetY,0);camera.position.copy(controls.target).addScaledVector(direction,distance);controls.update();dirty=true;
   };
   const resize=()=>{layoutKey='';lastState=null;renderer.setPixelRatio(Math.min(devicePixelRatio,el.clientWidth<768||el.clientHeight<600?1.5:2));camera.aspect=el.clientWidth/el.clientHeight;camera.updateProjectionMatrix();renderer.setSize(el.clientWidth,el.clientHeight);fit(latest.current.view,amount);};const observer=new ResizeObserver(resize);observer.observe(el);
@@ -1014,19 +1039,23 @@ export default function BuildingScene({atlas,state,onSelect,onProgress,onError,h
       // brick and roof and the subject drowns, so every exterior
       // stop pulls back to fit the subject with the facade as
       // context. The passage stop looks into the tunnel from
-      // the south at near ground level at fit 0.7, so the vault
-      // face reads between the arch piers with the twin towers
-      // flanking it. The bay stop looks at the south facade
-      // straight on at fit 0.85 with the passage south arch
-      // concealed (it stands in front of the central bay), so
-      // the brick panel reads flat with the gable above it. The
+      // the south at near ground level at fit 1.05 (fit 0.7
+      // cropped the towers at the top and filled the frame
+      // with the arch), so the vault face reads between the
+      // arch piers with the twin towers flanking it. The bay
+      // stop looks at the south facade straight on at fit 1.25
+      // with the passage south arch concealed (it stands in
+      // front of the central bay), so the whole 2.4-wide
+      // facade fits with the gable above it (fit 0.85 cropped
+      // both ends). The
       // towers stop frames both towers at fit 1.2 with the aim
       // at y 0.28 (aiming low lifts the pair in the frame, so
       // the garden foreground shrinks and the spires clear the
       // card). The gable stop looks at the south face at fit
       // 0.9, so the gable reads with the facade and the towers
       // around it instead of filling the frame. The pavilion
-      // stop looks from the south east low at fit 0.7 (fit 1.4
+      // stop looks from the south east low at fit 1.0 (fit 0.7
+      // cropped the towers at the top; fit 1.4
       // left the wing a stripe behind the garden plate; the low
       // angle shows its south face against the garden), so the
       // wing reads jutting out of the south facade into the
@@ -1041,20 +1070,22 @@ export default function BuildingScene({atlas,state,onSelect,onProgress,onError,h
       // y 0.14 (aiming low lifts the hall clear of the tour
       // card at 1280, where the old aim y 0.2 put its base
       // behind the card). The library stop looks from the north
-      // west at fit 0.95 and low (dir y 0.18), so the tower
+      // west at fit 1.05 and low (dir y 0.12), so the tower
       // reads jutting out of the north facade against the sky
-      // instead of blending with the roof.
+      // instead of blending with the roof (fit 0.7 filled the
+      // frame with the tower and the roof and the shaft read
+      // the same brick as the facade).
       if(pilot?.slug==='rijksmuseum'&&focusPart){
        const fl=focusPart.name.toLowerCase();
        const rkFit=(f:number)=>Math.max(.07,f/(2*Math.tan(halfFov))*1.35);
-       if(fl==='passage vault'){dir=new T.Vector3(0.12,0.1,1).normalize();distance=rkFit(0.7);aim=new T.Vector3(0,0.12,0);}
-       else if(fl==='south bay 5'){dir=new T.Vector3(0.08,0.15,1).normalize();distance=rkFit(0.85);aim=new T.Vector3(0,0.2,0.19);}
+       if(fl==='passage vault'){dir=new T.Vector3(0.12,0.1,1).normalize();distance=rkFit(1.05);aim=new T.Vector3(0,0.12,0);}
+       else if(fl==='south bay 5'){dir=new T.Vector3(0.08,0.15,1).normalize();distance=rkFit(1.25);aim=new T.Vector3(0,0.2,0.19);}
        else if(fl==='west twin tower spire'){dir=new T.Vector3(0.15,0.18,1).normalize();distance=rkFit(1.2);aim=new T.Vector3(0,0.28,0);}
        else if(fl==='decorative gable 3'){dir=new T.Vector3(0.1,0.28,1).normalize();distance=rkFit(0.9);aim=new T.Vector3(-0.19,0.4,0.19);}
-       else if(fl==='asian pavilion'){dir=new T.Vector3(0.55,0.12,1).normalize();distance=rkFit(0.7);aim=new T.Vector3(0.64,0.05,0.42);}
+       else if(fl==='asian pavilion'){dir=new T.Vector3(0.55,0.12,1).normalize();distance=rkFit(1.0);aim=new T.Vector3(0.64,0.05,0.42);}
        else if(fl==='gallery of honour'){dir=new T.Vector3(0.3,0.85,0.6).normalize();distance=rkFit(1.9);aim=new T.Vector3(0,0.17,0);}
        else if(fl==='night watch hall'){dir=new T.Vector3(0.5,0.8,1).normalize();distance=rkFit(0.7);aim=new T.Vector3(1.02,0.14,0);}
-       else if(fl==='library tower'){dir=new T.Vector3(-0.55,0.12,-1).normalize();distance=rkFit(0.7);aim=new T.Vector3(-1.05,0.4,-0.3);}
+       else if(fl==='library tower'){dir=new T.Vector3(-0.55,0.12,-1).normalize();distance=rkFit(1.05);aim=new T.Vector3(-1.05,0.4,-0.3);}
       }
       controls.maxDistance=Math.max(40,distance*2);
       controls.target.copy(aim);
