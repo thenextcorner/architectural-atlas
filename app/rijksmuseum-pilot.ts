@@ -50,33 +50,34 @@ export const RIJKSMUSEUM_LAYERS: PilotLayer[] = [
 ];
 
 /** Tour stops in narrative order: the tunnel first (the public
- * route through the building), then the brick facade, the twin
- * towers, the gables and the Asian pavilion on the outside, then
- * inside to the Gallery of Honour and the Night Watch hall, and
- * the library tower on the north side last. Each name matches a
+ * route through the building), then inside to the Gallery of
+ * Honour and the Night Watch hall. Cut to these three stops in
+ * Dec 2026: the tour was eight stops, and the live check after
+ * the cameras and highlights fix round passed only these three,
+ * so the other five were cut and stay as hotspot dots, the
+ * El Castillo and Burj Al Arab pattern. Each name matches a
  * hotspot in stories/rijksmuseum.json, so the stop text is the
- * hotspot text.
- * Four hotspots stay as hotspot dots in Explode mode; they are
- * not stops, all model-fidelity limits of the same kind as the
- * El Castillo serpent heads and the Golden Gate foghorns: the
- * stained glass windows are 0.038-wide flat panels on the north
- * facade and would read as small orange rectangles, not as
- * glass; the west atrium floor is a flat plate at ground level
- * inside the west square, covered by the atrium skylight, and
- * would read as an orange sheet, not as a court; the Great Hall
- * is the twin of the Night Watch hall (the same 0.192 by 0.08
- * by 0.16 box at the other end of the gallery) and would repeat
- * the Night Watch stop; the gallery skylight is a 0.006-thick
- * strip on the roof and would read as an orange line. */
+ * hotspot text. The removed stops are in git history (the
+ * eight-stop tour is commit 5b13fbd).
+ * Nine hotspots stay as hotspot dots in Explode mode; they are
+ * not stops. Five are the cut tour stops (the bays, the twin
+ * towers, the gables, the Asian pavilion, the library tower).
+ * Four never were stops, all model-fidelity limits of the same
+ * kind as the El Castillo serpent heads and the Golden Gate
+ * foghorns: the stained glass windows are 0.038-wide flat
+ * panels on the north facade and would read as small orange
+ * rectangles, not as glass; the west atrium floor is a flat
+ * plate at ground level inside the west square, covered by the
+ * atrium skylight, and would read as an orange sheet, not as a
+ * court; the Great Hall is the twin of the Night Watch hall
+ * (the same 0.192 by 0.08 by 0.16 box at the other end of the
+ * gallery) and would repeat the Night Watch stop; the gallery
+ * skylight is a 0.006-thick strip on the roof and would read
+ * as an orange line. */
 export const RIJKSMUSEUM_TOUR: string[] = [
   'Passage vault',
-  'South bay 5',
-  'West twin tower spire',
-  'Decorative gable 3',
-  'Asian pavilion',
   'Gallery of Honour',
   'Night Watch hall',
-  'Library tower',
 ];
 
 export const RIJKSMUSEUM_FLOOR_GAP = 0.28;
@@ -128,16 +129,12 @@ export function rijksmuseumConcealedSystems(stopPart: string): string[] {
  * above the Gallery of Honour (top 0.176) and the Night Watch
  * hall (top 0.24), and from any elevated camera the full-width
  * plate covers both subjects. The second floor slab stays: it
- * is the floor the subjects sit on. The bay stop hides the
- * passage south arch: the arch (y 0 to 0.28, z 0.18 to 0.2)
- * stands directly in front of the central bay (South bay 5,
- * z 0.173 to 0.194), so from the south its piers and arch top
- * cover the bay's lower half and the highlighted panel reads
- * as a strip behind stone. */
+ * is the floor the subjects sit on. The cut bay stop used to
+ * hide the passage south arch; that branch went with the Dec
+ * 2026 cut to three stops and is in git history. */
 export function rijksmuseumConcealedParts(stopPart: string): string[] {
   const lower = stopPart.toLowerCase();
   if (lower === 'gallery of honour' || lower === 'night watch hall') return ['Third floor slab'];
-  if (lower === 'south bay 5') return ['Passage south arch'];
   return [];
 }
 
