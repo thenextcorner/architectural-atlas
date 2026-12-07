@@ -1029,8 +1029,10 @@ export default function BuildingScene({atlas,state,onSelect,onProgress,onError,h
       // (the roof slabs sit at y 0.352 above the 0.144 vault),
       // so every stop gets its own camera. The passage stop
       // looks into the tunnel from the south at near ground
-      // level at fit 1.05 (fit 0.7 cropped the towers at the
-      // top and filled the frame with the arch), so the vault
+      // level at fit 1.7 (fit 1.05 still ran the building off
+      // the left and right edges live at 1920, and the corner
+      // projection check keeps the whole box inside a 0.92
+      // margin at this fit down to a 1.5 aspect), so the vault
       // face reads between the arch piers with the twin towers
       // flanking it.
       // The interior stops look from above the opened shell
@@ -1039,16 +1041,18 @@ export default function BuildingScene({atlas,state,onSelect,onProgress,onError,h
       // axis at fit 1.9 (fit 2.6 left the 2.24-long strip a
       // thin line in a small building), so the orange strip
       // reads with the halls at both ends; the Night Watch stop
-      // looks from the south east at fit 0.7 with the aim at
-      // y 0.14 (aiming low lifts the hall clear of the tour
-      // card at 1280, where the old aim y 0.2 put its base
-      // behind the card).
+      // looks from the south east at fit 2.5 with the aim at
+      // y 0.14 (fit 0.7 ran the building off the viewport
+      // edges live, and the aim sits off centre at x 1.02, so
+      // the far west end needs the wider fit; aiming low lifts
+      // the hall clear of the tour card at 1280, where the old
+      // aim y 0.2 put its base behind the card).
       if(pilot?.slug==='rijksmuseum'&&focusPart){
        const fl=focusPart.name.toLowerCase();
        const rkFit=(f:number)=>Math.max(.07,f/(2*Math.tan(halfFov))*1.35);
-       if(fl==='passage vault'){dir=new T.Vector3(0.12,0.1,1).normalize();distance=rkFit(1.05);aim=new T.Vector3(0,0.12,0);}
+       if(fl==='passage vault'){dir=new T.Vector3(0.12,0.1,1).normalize();distance=rkFit(1.7);aim=new T.Vector3(0,0.12,0);}
        else if(fl==='gallery of honour'){dir=new T.Vector3(0.3,0.85,0.6).normalize();distance=rkFit(1.9);aim=new T.Vector3(0,0.17,0);}
-       else if(fl==='night watch hall'){dir=new T.Vector3(0.5,0.8,1).normalize();distance=rkFit(0.7);aim=new T.Vector3(1.02,0.14,0);}
+       else if(fl==='night watch hall'){dir=new T.Vector3(0.5,0.8,1).normalize();distance=rkFit(2.5);aim=new T.Vector3(1.02,0.14,0);}
       }
       controls.maxDistance=Math.max(40,distance*2);
       controls.target.copy(aim);

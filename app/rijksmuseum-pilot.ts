@@ -128,12 +128,22 @@ export function rijksmuseumConcealedSystems(stopPart: string): string[] {
  * the third floor slab: it sits at y 0.24 to 0.248 directly
  * above the Gallery of Honour (top 0.176) and the Night Watch
  * hall (top 0.24), and from any elevated camera the full-width
- * plate covers both subjects. The second floor slab stays: it
- * is the floor the subjects sit on. The cut bay stop used to
- * hide the passage south arch; that branch went with the Dec
- * 2026 cut to three stops and is in git history. */
+ * plate covers both subjects. The second floor slab stays at
+ * the interior stops: it is the floor the subjects sit on.
+ * The passage stop hides the four parts that fill the tunnel
+ * mouth and cross the arch: the main entrance block (x -0.08
+ * to 0.08, y 0 to 0.112) stands in the opening in front of
+ * the arch face, and the first floor slab (y 0.08 to 0.088),
+ * the lower stone band (y 0.088 to 0.0992) and the second
+ * floor slab (y 0.152 to 0.16) are full-width cream plates
+ * that cross the mouth, the second at the arch mid-height
+ * where the piers meet the curve. The arch, the vault, the
+ * facade bays and the upper stone band stay. The cut bay
+ * stop used to hide the passage south arch; that branch went
+ * with the Dec 2026 cut to three stops and is in git history. */
 export function rijksmuseumConcealedParts(stopPart: string): string[] {
   const lower = stopPart.toLowerCase();
+  if (lower === 'passage vault') return ['Main entrance (south)', 'First floor slab', 'Second floor slab', 'Lower stone band'];
   if (lower === 'gallery of honour' || lower === 'night watch hall') return ['Third floor slab'];
   return [];
 }
