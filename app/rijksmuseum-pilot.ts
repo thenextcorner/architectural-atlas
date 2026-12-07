@@ -137,13 +137,22 @@ export function rijksmuseumConcealedSystems(stopPart: string): string[] {
  * the lower stone band (y 0.088 to 0.0992) and the second
  * floor slab (y 0.152 to 0.16) are full-width cream plates
  * that cross the mouth, the second at the arch mid-height
- * where the piers meet the curve. The arch, the vault, the
- * facade bays and the upper stone band stay. The cut bay
- * stop used to hide the passage south arch; that branch went
- * with the Dec 2026 cut to three stops and is in git history. */
+ * where the piers meet the curve. It also hides the Gallery
+ * of Honour: the gallery box (x -1.12 to 1.12, y 0.16 to
+ * 0.176) spans the full width exactly at the springing line
+ * and draws across the arch, cutting the crown off from the
+ * lower arch. Identified Dec 2026 by system elimination in
+ * the probe: toggling Interiors off removes the band and
+ * leaves the arch whole, while Facades, Atriums and Floor
+ * plates off leave it in place. The atrium colonnade posts
+ * are a separate element: they flank the arch and do not
+ * cross it, so they stay. The arch, the vault, the facade
+ * bays and the upper stone band stay. The cut bay stop used
+ * to hide the passage south arch; that branch went with the
+ * Dec 2026 cut to three stops and is in git history. */
 export function rijksmuseumConcealedParts(stopPart: string): string[] {
   const lower = stopPart.toLowerCase();
-  if (lower === 'passage vault') return ['Main entrance (south)', 'First floor slab', 'Second floor slab', 'Lower stone band'];
+  if (lower === 'passage vault') return ['Main entrance (south)', 'First floor slab', 'Second floor slab', 'Lower stone band', 'Gallery of Honour'];
   if (lower === 'gallery of honour' || lower === 'night watch hall') return ['Third floor slab'];
   return [];
 }
